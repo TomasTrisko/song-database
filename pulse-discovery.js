@@ -16,10 +16,8 @@ const Discovery = (() => {
   }
   const norm=s=>String(s||'').trim().normalize('NFC').toLowerCase();
   function similarity(a,b){
-    const tags=new Set((Array.isArray(a.moods)?a.moods:[]).map(norm));
-    const overlap=(Array.isArray(b.moods)?b.moods:[]).filter(t=>tags.has(norm(t))).length;
     const bpm=+a.bpm>0&&+b.bpm>0?Math.max(0,1-Math.abs(a.bpm-b.bpm)/18):0;
-    return Math.min(2,overlap)*4+bpm*3+
+    return bpm*3+
       (norm(a.artist)&&norm(a.artist)===norm(b.artist)?2:0)+
       (norm(a.album)&&norm(a.album)===norm(b.album)?1:0);
   }
@@ -30,7 +28,7 @@ const Discovery = (() => {
       .sort((a,b)=>b.score-a.score).slice(0,15);
     const root=panel('Pulse Radio');
     node(root,'h3',seed.title);
-    node(root,'p',picks.length?'Podle společných nálad, tempa, interpreta a alba. Výběr se přidá za ručně zařazené skladby.':'Chybí další podobné skladby. Zkus doplnit BPM nebo nálady.');
+    node(root,'p',picks.length?'Podle tempa, interpreta a alba. Výběr se přidá za ručně zařazené skladby.':'Chybí další podobné skladby. Zkus doplnit BPM nebo interpreta.');
     if(picks.length)button(root,'Spustit rádio · '+picks.length,()=>{
       dialog.close();
       if(state.playingId!==seed.id||audioEl.paused)togglePlaySong(seed.id,null);
@@ -39,7 +37,7 @@ const Discovery = (() => {
       if(mobile&&$('queueSheet').classList.contains('open'))renderQueueSheet();
       else if(!mobile&&state.queueDrawerOpen)renderQueueDrawer();
     });
-    for(const {s} of picks)node(root,'p',[s.title,s.artist,s.bpm?s.bpm+' BPM':'',...(s.moods||[])].filter(Boolean).join(' · '));
+    for(const {s} of picks)node(root,'p',[s.title,s.artist,s.bpm?s.bpm+' BPM':''].filter(Boolean).join(' · '));
   }
   function artist(song){
     const songs=state.songs.filter(s=>norm(s.artist)===norm(song.artist));

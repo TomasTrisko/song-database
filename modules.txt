@@ -15,9 +15,9 @@ playlists.js
 sync.js
 session.js
 controls.js
-shortcuts.js
 pulse-home.js
 pulse-doctor.js
 pulse-discovery.js
 pulse-mix.js
 pulse-connect.js
+shortcuts.js

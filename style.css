@@ -1124,7 +1124,7 @@ body.amoled-black .workspace, body.amoled-black .topbar, body.amoled-black .side
   .fs-lyric-line { font-size: 1.25rem; }
 }
 
-/* ===================== v3.0: YT SEARCH, MOODS, SMART PLAYLISTS, EXTENDED STATS, SYNC & BG DOWNLOAD ===================== */
+/* ===================== v3.0: YT SEARCH, SMART PLAYLISTS, EXTENDED STATS, SYNC & BG DOWNLOAD ===================== */
 .sync-dot-pill { font-size: 0.65rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: var(--text-muted); letter-spacing: 0.04em; text-transform: uppercase; }
 
 .sync-dot-pill.on { background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); }
@@ -1159,7 +1159,7 @@ body.amoled-black .workspace, body.amoled-black .topbar, body.amoled-black .side
 .yt-result-actions { display: flex; gap: 5px; flex-shrink: 0; }
 
 /* BPM Presets & Smart Playlist Editor */
-.mood-picker-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.bpm-preset-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 
 .smart-pl-preview { margin-top: 10px; padding: 9px 12px; border-radius: var(--radius-sm); background: var(--accent-soft); border: 1px solid rgba(var(--accent-rgb), 0.35); color: var(--accent-text-light); font-size: 0.82rem; font-weight: 600; }
 
@@ -2107,7 +2107,7 @@ body.lightweight .file-drop-overlay { transition: none !important; animation: no
 }
 
 /* ===================== UNIVERSAL SLIDING PILL INDICATOR ===================== */
-.mood-pick-chip {
+.bpm-preset-chip {
   padding: 5px 11px;
   border-radius: 999px;
   border: 1px solid var(--border-strong);
@@ -2119,8 +2119,8 @@ body.lightweight .file-drop-overlay { transition: none !important; animation: no
   cursor: pointer;
   transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
-.mood-pick-chip:hover { background: var(--bg-hover); color: var(--text-primary); }
-.mood-pick-chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text-light); }
+.bpm-preset-chip:hover { background: var(--bg-hover); color: var(--text-primary); }
+.bpm-preset-chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text-light); }
 
 .has-sliding-pill { position: relative; }
 
@@ -2224,10 +2224,10 @@ body.lightweight .sliding-pill { transition: none !important; }
 }
 
 /* BPM předvolby chytrého playlistu */
-.mood-picker-chips.has-sliding-pill .mood-pick-chip { position: relative; z-index: 1; }
-.mood-picker-chips.has-sliding-pill .mood-pick-chip.active,
-.mood-picker-chips.has-sliding-pill .mood-pick-chip.active:hover { background: transparent; border-color: transparent; }
-.mood-picker-chips.has-sliding-pill > .sliding-pill {
+.bpm-preset-chips.has-sliding-pill .bpm-preset-chip { position: relative; z-index: 1; }
+.bpm-preset-chips.has-sliding-pill .bpm-preset-chip.active,
+.bpm-preset-chips.has-sliding-pill .bpm-preset-chip.active:hover { background: transparent; border-color: transparent; }
+.bpm-preset-chips.has-sliding-pill > .sliding-pill {
   background: var(--accent-soft);
   border: 1px solid var(--accent);
   border-radius: 999px;

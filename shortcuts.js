@@ -551,7 +551,7 @@ function initSlidingPills() {
   SlidingPill.register($("importModeTabs"), { itemSelector: ".import-tab" });
   SlidingPill.register($("statsTabs"), { itemSelector: ".stats-tab" });
   SlidingPill.register($("statsChartRange"), { itemSelector: ".filter-chip" });
-  SlidingPill.register($("smartPlBpmPresets"), { itemSelector: ".mood-pick-chip" });
+  SlidingPill.register($("smartPlBpmPresets"), { itemSelector: ".bpm-preset-chip" });
   SlidingPill.register($("fsStyleTabs"), { itemSelector: ".fs-style-tab" });
   document.querySelectorAll(".grad-slots-row").forEach((row) => SlidingPill.register(row, { itemSelector: ".grad-slot" }));
   attachSidebarModalObservers();

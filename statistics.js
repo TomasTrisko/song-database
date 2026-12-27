@@ -174,7 +174,7 @@ function renderStatsModal() {
       <span class="time-stat-pill">${formatListenMinutes(x.totalSeconds)}</span>
     </div>`).join("") : `<div class="setting-desc">Zatím jsi nepřehrál žádnou skladbu.</div>`;
 
-  // Panel 2: Top Artists & Moods
+  // Panel 2: Top Artists
   const maxArtistSec = Math.max(1, ins.topArtists[0]?.seconds || 1);
   $("statsTopArtistsList").innerHTML = ins.topArtists.length ? ins.topArtists.slice(0, 10).map((a, i) => {
     const pct = Math.max(4, Math.round((a.seconds / maxArtistSec) * 100));

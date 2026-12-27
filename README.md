@@ -104,6 +104,6 @@ song-database/
 
 Klikni na interpreta u skladby. Připnutí skladby nebo playlistu najdeš na PC pod pravým tlačítkem a na mobilu dlouhým podržením. Připnuté položky mají ikonu a zůstávají na zařízení. Hromadně lze změnit interpreta a album přes Přehled.
 
-Pulse Radio přidá do fronty až 15 skladeb podle nálad, blízkosti BPM, interpreta a alba. Přehled → Přechody zapíná automatické prolínání a hledání ticha. Výchozí stav je vypnuto. Funkce vyžaduje otevřený přehrávač v popředí, běžnou rychlost a podporovaný formát.
+Pulse Radio přidá do fronty až 15 skladeb podle blízkosti BPM, interpreta a alba. Přehled → Přechody zapíná automatické prolínání a hledání ticha. Výchozí stav je vypnuto. Funkce vyžaduje otevřený přehrávač v popředí, běžnou rychlost a podporovaný formát.
 
 Pro Pulse Connect aktualizuj obě zařízení, zapni Sync na PC, na mobilu ulož adresu a PIN pomocí náhledu synchronizace. V Přehledu na PC povol Pulse Connect a na telefonu otevři stejnou položku. Používej jen v důvěryhodné síti. Pro přenos pozice musí být stejná skladba v obou knihovnách. Audio se nepřenáší.

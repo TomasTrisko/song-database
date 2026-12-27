@@ -2277,10 +2277,6 @@ try {
                     [System.IO.File]::WriteAllText((Join-Path $songDir "lyrics.txt"), $lyrics, $Utf8NoBom)
                 }
 
-                $moodsArr = [string[]]@()
-                if ($null -ne $body.moods) {
-                    $moodsArr = [string[]]@($body.moods | ForEach-Object { ([string]$_).Trim() } | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique)
-                }
                 $favVal = if ($null -ne $body.favorite) { [bool]$body.favorite } else { $false }
                 $nowMs = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
                 $bpmVal = ConvertTo-ValidBpm $body.bpm
@@ -2295,7 +2291,6 @@ try {
                     artist       = $artist.Trim()
                     album        = $album.Trim()
                     lyrics       = $lyrics
-                    moods        = $moodsArr
                     favorite     = $favVal
                     bpm          = $bpmVal
                     bpmVerified  = $bpmVerifiedVal
@@ -2609,10 +2604,6 @@ try {
                 if ($null -ne $body.title) { $target.title = ([string]$body.title).Trim() }
                 if ($null -ne $body.artist) { $target | Add-Member -NotePropertyName "artist" -NotePropertyValue (([string]$body.artist).Trim()) -Force }
                 if ($null -ne $body.album) { $target | Add-Member -NotePropertyName "album" -NotePropertyValue (([string]$body.album).Trim()) -Force }
-                if ($null -ne $body.moods) {
-                    $cleanMoods = [string[]]@($body.moods | ForEach-Object { ([string]$_).Trim() } | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique)
-                    $target | Add-Member -NotePropertyName "moods" -NotePropertyValue $cleanMoods -Force
-                }
                 if ($null -ne $body.favorite) {
                     $target | Add-Member -NotePropertyName "favorite" -NotePropertyValue ([bool]$body.favorite) -Force
                 }

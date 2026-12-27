@@ -140,9 +140,9 @@ const PATCH_NOTES = [
     date: "Aktuální verze",
     items: [
       "<strong>Vyhledávání na YouTube přímo v Pulse:</strong> V okně Přidat písničku najdeš skladbu přímo podle názvu bez kopírování odkazů — s náhledy a stažením na jeden klik.",
-      "<strong>Nálady, BPM &amp; Chytré playlisty:</strong> Přidávej skladbám nálady/tagy a BPM (včetně hromadného Auto-tagu v Nastavení) a vytvářej dynamické chytré playlisty podle nálad, BPM, interpreta, počtu přehrání nebo lyrics.",
-      "<strong>Synchronizace PC ↔ Mobil (Wi-Fi i mobilní data):</strong> Chráněné sloučení skladeb, playlistů, nálad i statistik přes lokální Wi-Fi nebo jednoklikový šifrovaný tunel pro mobilní data.",
-      "<strong>Rozšířené statistiky &amp; Pulse Wrapped:</strong> Graf denní a hodinové aktivity (7 / 30 dní), denní série (streak), žebříček Top interpretů, poslech podle nálad a karta Pulse Wrapped.",
+      "<strong>BPM a chytré playlisty:</strong> Přidávej skladbám BPM (včetně hromadného Auto-tagu v Nastavení) a vytvářej dynamické chytré playlisty podle BPM, interpreta, počtu přehrání nebo lyrics.",
+      "<strong>Synchronizace PC ↔ Mobil (Wi-Fi i mobilní data):</strong> Chráněné sloučení skladeb, playlistů a statistik přes lokální Wi-Fi nebo jednoklikový šifrovaný tunel pro mobilní data.",
+      "<strong>Rozšířené statistiky &amp; Pulse Wrapped:</strong> Graf denní a hodinové aktivity (7 / 30 dní), denní série (streak), žebříček Top interpretů a karta Pulse Wrapped.",
       "<strong>Stahování playlistů na pozadí + plovoucí progres v rohu:</strong> Okno stahování lze kdykoliv zavřít a normálně používat aplikaci — průběh vidíš v rohu obrazovky a stahování běží dál i při zavření karty.",
     ],
   },
