@@ -1,0 +1,8 @@
+# Osobní data uživatele (písničky, cover arty, lyrics, playlisty, nastavení)
+data/
+
+# Dočasné a systémové soubory
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
