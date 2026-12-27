@@ -2607,8 +2607,8 @@ try {
                 }
 
                 if ($null -ne $body.title) { $target.title = ([string]$body.title).Trim() }
-                if ($null -ne $body.artist) { $target.artist = ([string]$body.artist).Trim() }
-                if ($null -ne $body.album) { $target.album = ([string]$body.album).Trim() }
+                if ($null -ne $body.artist) { $target | Add-Member -NotePropertyName "artist" -NotePropertyValue (([string]$body.artist).Trim()) -Force }
+                if ($null -ne $body.album) { $target | Add-Member -NotePropertyName "album" -NotePropertyValue (([string]$body.album).Trim()) -Force }
                 if ($null -ne $body.moods) {
                     $cleanMoods = [string[]]@($body.moods | ForEach-Object { ([string]$_).Trim() } | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique)
                     $target | Add-Member -NotePropertyName "moods" -NotePropertyValue $cleanMoods -Force
