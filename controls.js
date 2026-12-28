@@ -164,7 +164,7 @@ on("statsChartRange", "click", (e) => {
 });
 on("statsBody", "click", (e) => {
   const art = e.target.closest("[data-stats-artist]");
-  if (art) { closeStatsModal(); state.activePlaylistId = null; state.search = art.dataset.statsArtist; $("searchInput").value = state.search; $("clearSearchBtn").style.display = "inline-flex"; renderSidebar(); renderLibrary(); return; }
+  if (art) { closeStatsModal(); setArtistView(false); state.activePlaylistId = null; state.search = art.dataset.statsArtist; $("searchInput").value = state.search; $("clearSearchBtn").style.display = "inline-flex"; renderSidebar(); renderLibrary(); return; }
   const row = e.target.closest("[data-stats-play]"); if (!row) return;
   const id = row.dataset.statsPlay; closeStatsModal(); selectSong(id, false); togglePlaySong(id, null);
 });

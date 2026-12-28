@@ -520,7 +520,8 @@ function syncSidebarModalNav() {
     for (const [, navId] of SIDEBAR_MODAL_MAP) {
       document.getElementById(navId)?.classList.remove("active");
     }
-    $("allSongsNav")?.classList.toggle("active", state.activePlaylistId === null);
+    $("allSongsNav")?.classList.toggle("active", state.activePlaylistId === null && !state.artistView);
+    $("artistsNav").classList.toggle("active",state.artistView);
     $("playlistNav")?.querySelectorAll("[data-playlist-id]").forEach((el) => {
       el.classList.toggle("active", el.dataset.playlistId === state.activePlaylistId);
     });

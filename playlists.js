@@ -1,4 +1,4 @@
-function selectPlaylist(plId) { state.activePlaylistId = plId; renderSidebar(); renderLibrary(); saveUiSession(); }
+function selectPlaylist(plId) { setArtistView(false); state.activePlaylistId = plId; renderSidebar(); renderLibrary(); saveUiSession(); }
 function openPlaylistModal(plId = null) {
   state.editingPlaylistId = plId; const pl = plId ? state.playlists.find((p) => p.id === plId) : null;
   $("playlistModalTitle").textContent = pl ? "Přejmenovat playlist" : "Nový playlist";
@@ -44,18 +44,6 @@ function renderAddToPlaylistChecklist() {
 }
 
 // ===================== DOWNLOAD SONG FILE (WITH EMBEDDED COVER, LYRICS & METADATA) =====================
-function downloadSongFile(id) {
-  const s = getSong(id);
-  if (!s || !s.audioFile) return showToast("Tato písnička nemá audio soubor.", true);
-  if (!state.serverAvailable) return showToast("Spusťte server přes spustit.bat.", true);
-  showToast(`Připravuji stažení „${s.title}“ (s coverem a lyrics)...`);
-  const a = document.createElement("a");
-  a.href = `/api/songs/${encodeURIComponent(id)}/download`;
-  a.download = "";
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => a.remove(), 500);
-}
 
 // ===================== LOCAL AUDIO BPM DETECTOR & BATCH PROCESSOR =====================
 let autoTagTimer = null, autoTagLastUpdated = -1, autoTagLastState = "idle", bgCornerKind = "playlist";

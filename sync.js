@@ -220,6 +220,7 @@ function captureUiSession() {
     selectedId: state.selectedId || null,
     playingId: state.playingId || null,
     activePlaylistId: state.activePlaylistId || null,
+    artistView: state.artistView,
     activeView,
     fsStyle: state.settings.fsStyle || "lyrics",
     fsGradOpen: Boolean($("fsGradPopover")?.classList.contains("open")),

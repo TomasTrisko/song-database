@@ -2482,6 +2482,43 @@ try {
                 $ffCmd = Get-Command ffmpeg -ErrorAction SilentlyContinue
                 $ffExe = if ($ffCmd) { $ffCmd.Source } elseif (Test-Path "C:\ytdlp\ffmpeg.exe") { "C:\ytdlp\ffmpeg.exe" } else { $null }
 
+                # Integer milliseconds are positions in the original recording.
+                $pitch = 0
+                $fromMs = 0
+                $toMs = 0
+                if (($req.Query.ContainsKey("pitch") -and ![int]::TryParse($req.Query["pitch"],[ref]$pitch)) -or
+                    ($req.Query.ContainsKey("from") -and ![int]::TryParse($req.Query["from"],[ref]$fromMs)) -or
+                    ($req.Query.ContainsKey("to") -and ![int]::TryParse($req.Query["to"],[ref]$toMs)) -or
+                    $pitch -lt -12 -or $pitch -gt 12 -or $fromMs -lt 0 -or
+                    ($req.Query.ContainsKey("to") -and $toMs -le $fromMs)) {
+                    Send-TextResponse $stream 400 '{"error":"Invalid export range or pitch"}'
+                    continue
+                }
+                $edited = $pitch -ne 0 -or $fromMs -gt 0 -or $toMs -gt 0
+                if ($edited) {
+                    $rate = [Math]::Pow(2.0, $pitch / 12.0)
+                    $sampleRate = [int][Math]::Round(48000 * $rate)
+                    $bpmVal = [int][Math]::Round($bpmVal * $rate)
+                    $af = "atrim=start=${fromMs}ms"
+                    if ($toMs) { $af += ":end=${toMs}ms" }
+                    $af += ",asetpts=PTS-STARTPTS"
+                    if ($pitch) {
+                        $af += ",aresample=48000,asetrate=$sampleRate,aresample=48000"
+                        $safeBase += " ($pitch st)"
+                    }
+                    if ($fromMs -or $toMs) {
+                        $safeBase += " (clip)"
+                        $rawLyrics = ""
+                    } elseif ($rawLyrics) {
+                        # Shift synchronized LRC timestamps with the playback speed.
+                        $rawLyrics = [regex]::Replace($rawLyrics,'\[(\d{1,4}):(\d{2})(?:[.:](\d{1,3}))?\]',{
+                            param($m)
+                            $ms = [int]$m.Groups[1].Value * 60000 + [int]$m.Groups[2].Value * 1000 + [int]$m.Groups[3].Value.PadRight(3,'0')
+                            $cs = [int][Math]::Round($ms / $rate / 10)
+                            '[{0:00}:{1:00}.{2:00}]' -f [Math]::Floor($cs/6000),[Math]::Floor(($cs%6000)/100),($cs%100)
+                        })
+                    }
+                }
                 $exportFile = $audioFull
                 $exportExt = [System.IO.Path]::GetExtension($audioFull).ToLowerInvariant()
                 $exportMime = Get-MimeType $audioFull
@@ -2532,7 +2569,8 @@ try {
                             $argsList.Add("-map 1:v -c:v mjpeg -disposition:v:0 attached_pic -metadata:s:v title=`"Album cover`" -metadata:s:v comment=`"Cover (front)`"")
                         }
                         $argsList.Add("-map_metadata $metaIdx -id3v2_version 3")
-                        if ($isMp3) { $argsList.Add("-c:a copy") }
+                        if ($edited) { $argsList.Add("-af $af -c:a libmp3lame -q:a 2") }
+                        elseif ($isMp3) { $argsList.Add("-c:a copy") }
                         else { $argsList.Add("-c:a libmp3lame -q:a 2") }
                         $argsList.Add("`"$outMp3`"")
 
@@ -2555,6 +2593,10 @@ try {
                 }
 
                 try {
+                    if ($edited -and $exportFile -eq $audioFull) {
+                        Send-TextResponse $stream 500 '{"error":"FFmpeg export failed"}'
+                        continue
+                    }
                     $dlName = "$safeBase$exportExt"
                     $asciiName = ($dlName -replace '[^\x20-\x7E]', '_') -replace '"', ''
                     $utf8Encoded = [System.Uri]::EscapeDataString($dlName)

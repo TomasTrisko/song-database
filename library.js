@@ -143,8 +143,10 @@ function openCustomSelectMenu(triggerEl, options, currentVal, onPick) {
 
 // ===================== RENDER: SIDEBAR, LIBRARY, DETAIL, PLAYER =====================
 function renderSidebar() {
+  if(state.activePlaylistId && state.artistView)setArtistView(false);
+  $("artistsNav").classList.toggle("active",state.artistView);
   $("allSongsCount").textContent = state.songs.length;
-  $("allSongsNav").classList.toggle("active", state.activePlaylistId === null);
+  $("allSongsNav").classList.toggle("active", state.activePlaylistId === null && !state.artistView);
   const nav = $("playlistNav");
   if (!state.playlists.length) {
     nav.innerHTML = `<div class="playlist-empty-hint">Zatím nemáš žádný playlist. Klikni na <strong>+</strong> nebo na ikonu stažení.</div>`;
@@ -178,6 +180,11 @@ function formatBpmText(song) {
 }
 
 function renderLibrary() {
+  $("artistCount").textContent = new Set(state.songs.map(artistKey)).size;
+  if(state.artistView){
+    $("songCount").textContent=state.songs.length;
+    return renderArtistDirectory();
+  }
   const songs = state.searchFilter === "all" && !state.activePlaylistId ? Discovery.order(filteredSongs()) : filteredSongs();
   const activePl = state.activePlaylistId ? state.playlists.find((p) => p.id === state.activePlaylistId) : null;
   $("songCount").textContent = state.songs.length;
@@ -234,6 +241,7 @@ function renderLibrary() {
 }
 
 function syncLibraryCardStates() {
+  if (state.artistView) return;
   const box = $("songsContainer");
   if (!box.querySelector(".song-card, .song-row")) { renderLibrary(); return; }
   const setPlayIcon = (el, playing) => {

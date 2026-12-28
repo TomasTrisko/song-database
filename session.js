@@ -7,6 +7,7 @@ function restoreUiSession() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(UI_SESSION_KEY) || "null"); } catch {}
   if (!s || typeof s !== "object") return;
+  if (s.artistView && !s.activePlaylistId) setArtistView(true);
   if (s.activePlaylistId && state.playlists.some((p) => p.id === s.activePlaylistId)) {
     state.activePlaylistId = s.activePlaylistId;
   }

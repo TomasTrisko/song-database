@@ -107,3 +107,7 @@ Klikni na interpreta u skladby. Připnutí skladby nebo playlistu najdeš na PC 
 Pulse Radio přidá do fronty až 15 skladeb podle blízkosti BPM, interpreta a alba. Přehled → Přechody zapíná automatické prolínání a hledání ticha. Výchozí stav je vypnuto. Funkce vyžaduje otevřený přehrávač v popředí, běžnou rychlost a podporovaný formát.
 
 Pro Pulse Connect aktualizuj obě zařízení, zapni Sync na PC, na mobilu ulož adresu a PIN pomocí náhledu synchronizace. V Přehledu na PC povol Pulse Connect a na telefonu otevři stejnou položku. Používej jen v důvěryhodné síti. Pro přenos pozice musí být stejná skladba v obou knihovnách. Audio se nepřenáší.
+
+## Stažení výřezu na PC
+
+V detailu skladby klikni na stažení. V export.js se otevře okno s pitchem přehrávače, posuvníky začátku a konce a poslechem. Čas zadej v sekundách nebo jako m:ss.xx. Pitch mění i tempo. Celá skladba obnoví rozsah a Reset nastaví nula půltónů. Výřez je bez textu. Upravený soubor vytváří server.ps1 přes FFmpeg jako MP3. Po aktualizaci restartuj server.

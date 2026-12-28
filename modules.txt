@@ -12,6 +12,7 @@ settings.js
 pulse-duplicates.js
 editor.js
 playlists.js
+export.js
 sync.js
 session.js
 controls.js
@@ -20,4 +21,5 @@ pulse-doctor.js
 pulse-discovery.js
 pulse-mix.js
 pulse-connect.js
+artists.js
 shortcuts.js
