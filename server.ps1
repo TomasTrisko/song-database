@@ -2898,8 +2898,17 @@ try {
                 $psi.RedirectStandardError = $true
                 $psi.StandardOutputEncoding = [System.Text.Encoding]::UTF8
                 $p = [System.Diagnostics.Process]::Start($psi)
-                $outText = $p.StandardOutput.ReadToEnd()
-                $p.WaitForExit(25000) | Out-Null
+                $stdoutTask = $p.StandardOutput.ReadToEndAsync()
+                $stderrTask = $p.StandardError.ReadToEndAsync()
+                if (-not $p.WaitForExit(25000)) {
+                    try { $p.Kill() } catch {}
+                    $p.Dispose()
+                    Send-TextResponse $stream 504 '{"error":"YouTube neodpovídá. Zkus hledání znovu."}'
+                    continue
+                }
+                $outText = $stdoutTask.Result
+                $failedSearch = $p.ExitCode -ne 0
+                $p.Dispose()
 
                 $results = New-Object System.Collections.Generic.List[object]
                 foreach ($ln in ($outText -split "`r?`n")) {
@@ -2929,7 +2938,11 @@ try {
                         })
                     } catch { [void]$_ }
                 }
-                $respObj = [PSCustomObject]@{ results = @($results) }
+                if ($failedSearch -and !$results.Count) {
+                    Send-TextResponse $stream 502 '{"error":"Vyhledávání selhalo. Zkontroluj připojení a verzi yt-dlp."}'
+                    continue
+                }
+                $respObj = [PSCustomObject]@{ results = $results.ToArray() }
                 Send-TextResponse $stream 200 ($respObj | ConvertTo-Json -Depth 5)
                 continue
             }
