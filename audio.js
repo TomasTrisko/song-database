@@ -184,7 +184,16 @@ function syncVolumeUI(v) {
 let cachedRgb1 = "139, 92, 246", cachedRgb2 = "6, 182, 212", lastVizTs = 0;
 const vizGradCache = new Map(), vizWaveGradCache = new Map(), vizCtxCache = new Map(), vizSizeCache = new Map();
 window.addEventListener("resize", () => { vizSizeCache.clear(); }, { passive: true });
-const releaseCanvas = (id) => { const c = $(id); if (c) { c.width = 0; c.height = 0; } vizGradCache.delete(id); vizWaveGradCache.delete(id); vizSizeCache.delete(id); };
+function releaseCanvas(id) {
+  const c = $(id);
+  // Even assigning the current dimensions resets the canvas and its context.
+  if (!c || (!c.width && !c.height)) return;
+  if (c.width) c.width = 0;
+  if (c.height) c.height = 0;
+  vizGradCache.delete(id);
+  vizWaveGradCache.delete(id);
+  vizSizeCache.delete(id);
+}
 let vizFadeAlpha = 0, vizFadeLastTs = 0, vizFadeCssVal = -1;
 const VIZ_FADE_IN_MS = 550, VIZ_FADE_OUT_MS = 900;
 function setVizFadeCss(a) {
@@ -255,17 +264,26 @@ function drawWavesLayer(id, ctx, w, h, rgb1, rgb2, alpha, nowTs) {
   }
 }
 
+function fillGlow(ctx, gradient, x, y, radius, w, h) {
+  // Outside the outer stop the gradient is fully transparent.
+  const left = Math.max(0, Math.floor(x - radius));
+  const top = Math.max(0, Math.floor(y - radius));
+  ctx.fillStyle = gradient;
+  ctx.fillRect(left, top, Math.min(w, Math.ceil(x + radius)) - left,
+    Math.min(h, Math.ceil(y + radius)) - top);
+}
+
 function drawGlowLayer(ctx, w, h, rgb1, rgb2, alpha, nowTs) {
   updateSmoothedAudio();
   const t = (nowTs || performance.now()) * 0.0012, energy = vizSmoothEnergy;
   const r1 = Math.max(w, h) * (0.4 + energy * 0.18), cx1 = w * (0.28 + 0.14 * Math.sin(t)), cy1 = h * (0.38 + 0.12 * Math.cos(t * 0.8));
   const g1 = ctx.createRadialGradient(cx1, cy1, 0, cx1, cy1, r1);
   g1.addColorStop(0, `rgba(${rgb1}, ${Math.min(0.6, alpha * 1.4)})`); g1.addColorStop(1, `rgba(${rgb1}, 0)`);
-  ctx.fillStyle = g1; ctx.fillRect(0, 0, w, h);
+  fillGlow(ctx, g1, cx1, cy1, r1, w, h);
   const r2 = Math.max(w, h) * (0.36 + energy * 0.16), cx2 = w * (0.74 + 0.14 * Math.cos(t * 0.9)), cy2 = h * (0.68 + 0.12 * Math.sin(t * 1.1));
   const g2 = ctx.createRadialGradient(cx2, cy2, 0, cx2, cy2, r2);
   g2.addColorStop(0, `rgba(${rgb2}, ${Math.min(0.55, alpha * 1.3)})`); g2.addColorStop(1, `rgba(${rgb2}, 0)`);
-  ctx.fillStyle = g2; ctx.fillRect(0, 0, w, h);
+  fillGlow(ctx, g2, cx2, cy2, r2, w, h);
 }
 
 let vizSmoothEnergy = 0.2;
@@ -613,8 +631,9 @@ function isLwSimpleVizActive() {
   return Boolean(state.settings.lightweightMode && state.settings.lwVisualizer === "simple15");
 }
 
+const openVizModals = document.getElementsByClassName("modal-overlay open");
 function hasBlockingModalOpen() {
-  return Boolean(document.querySelector(".modal-overlay.open"));
+  return openVizModals.length > 0;
 }
 
 function drawVisualizerFrame(now) {

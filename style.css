@@ -140,6 +140,17 @@ html, body { height: 100%; background: var(--bg-base); color: var(--text-primary
 .icon-btn.danger:hover { background: var(--danger-soft); color: #f87171; }
 
 .lyrics-mini-btn { width: 28px; height: 28px; border: 1px solid var(--border); background: var(--bg-elevated); }
+.lyrics-bar-right { flex-wrap: wrap; justify-content: flex-end; }
+#lyricVersionBar:not([hidden]), .lyric-file-row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+#lyricVersionBar { padding:10px 16px 0; }
+#lyricVersion { flex:1; min-width:0; color-scheme:dark; background:var(--bg-elevated); color:var(--text-primary); border:1px solid var(--border); border-radius:var(--radius-sm); padding:7px; font:inherit; font-size:.82rem; }
+#lyricEditor { margin:auto; padding:0; width:min(480px,94vw); border:none; color:var(--text-primary); background:transparent; border-radius:var(--radius-lg); }
+#lyricEditor::backdrop { background:rgba(0,0,0,.62); }
+#lyricEditor .modal { transform:none; }
+#lyricTimingInfo, #lyricVersionError { font-size:.8rem; line-height:1.5; color:var(--text-secondary); }
+#lyricVersionError, #deleteLyricVersion { color:#fca5a5; }
+#deleteLyricVersion { margin-right:auto; }
+#lyricEditor [hidden], #editLyricVersion[hidden] { display:none; }
 
 .server-banner { display: none; align-items: center; justify-content: space-between; padding: 10px 24px; background: rgba(245, 158, 11, 0.12); border-bottom: 1px solid rgba(245, 158, 11, 0.28); color: #fcd34d; font-size: 0.85rem; flex-shrink: 0; }
 
@@ -2394,3 +2405,7 @@ dialog.export-panel{width:min(410px,94vw);font-size:.87rem}
 .export-panel input:focus-visible{outline:2px solid var(--accent)}
 .export-panel p[role=status]{font-size:.78rem;margin:14px 0;font-variant-numeric:tabular-nums}
 .export-panel button:disabled{opacity:.5;cursor:wait}
+
+/* Windowed rows are already culled. Measure real heights, including offscreen buffers. */
+#songsContainer .windowed { overflow-anchor: none; }
+#songsContainer .windowed > :is(.song-card, .song-row) { content-visibility: visible; }

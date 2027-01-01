@@ -20,8 +20,9 @@ function enqueueUpNext(id) {
 }
 
 function getUpcomingQueueSongs(limit = 25) {
-  const playable = getPlaylistSongs(state.playQueuePlaylistId).filter((s) => s.audioFile);
+  const playable = getPlayableQueue();
   if (!playable.length) return [];
+  const playableIds = new Set(playable.map((s) => s.id));
   if (state.shuffle && playable.length > 1) {
     const out = [];
     const seen = new Set();
@@ -30,7 +31,7 @@ function getUpcomingQueueSongs(limit = 25) {
     if (state.shuffleCursor >= 0 && state.shuffleCursor < state.shuffleHistory.length - 1) {
       for (let i = state.shuffleCursor + 1; i < state.shuffleHistory.length && out.length < limit; i++) {
         const s = getSong(state.shuffleHistory[i]);
-        if (s?.audioFile && !seen.has(s.id)) { seen.add(s.id); out.push(s); }
+        if (s?.audioFile && playableIds.has(s.id) && !seen.has(s.id)) { seen.add(s.id); out.push(s); }
       }
     }
     const previewIds = ensureShufflePreview(playable, limit);
@@ -53,7 +54,8 @@ function getUpcomingQueueSongs(limit = 25) {
 
 function renderQueueDrawer() {
   const pl = state.playQueuePlaylistId ? state.playlists.find((p) => p.id === state.playQueuePlaylistId) : null;
-  const srcName = pl ? pl.name : "Všechny písničky";
+  const filterName = QUEUE_FILTER_LABELS[state.playQueueFilter] || null;
+  const srcName = [pl ? pl.name : "Všechny písničky", filterName].filter(Boolean).join(" • ");
   const modeBits = [srcName, state.shuffle ? "Shuffle" : null, state.repeatMode === "one" ? "Opakovat 1" : state.repeatMode === "all" ? "Opakovat vše" : null].filter(Boolean);
   $("queueSourceLabel").textContent = modeBits.join(" • ");
 

@@ -267,6 +267,11 @@ on("libraryFilterChips", "click", (e) => {
   const c = e.target.closest("[data-filter]"); if (!c) return;
   if (state.searchFilter === c.dataset.filter) return;
   state.searchFilter = c.dataset.filter;
+  state.playQueuePlaylistId = state.activePlaylistId;
+  state.playQueueFilter = state.searchFilter || "all";
+  state.shufflePreview = [];
+  renderPlayer();
+  if (state.queueDrawerOpen) renderQueueDrawer();
   const chips = $("libraryFilterChips");
   chips.querySelectorAll(".filter-chip").forEach((x) => {
     x.classList.toggle("active", x === c);
@@ -283,7 +288,17 @@ on("libraryFilterChips", "click", (e) => {
   });
 });
 [["gridViewBtn", "grid"], ["listViewBtn", "list"]].forEach(([id, m]) => on(id, "click", () => { state.settings.viewMode = m; saveSettings(true); renderLibrary(); }));
-on("shuffleAllBtn", "click", () => { state.playQueuePlaylistId = state.activePlaylistId; state.shuffle = true; if (state.settings.rememberPlaybackModes) { state.settings.lastShuffle = true; saveSettings(true); } playAdjacent(1); });
+on("shuffleAllBtn", "click", () => {
+  state.playQueuePlaylistId = state.activePlaylistId;
+  state.playQueueFilter = state.searchFilter || "all";
+  state.shuffle = true;
+  state.shufflePreview = [];
+  if (state.settings.rememberPlaybackModes) { state.settings.lastShuffle = true; saveSettings(true); }
+  const playable = getPlayableQueue();
+  if (!playable.length) return showToast("V této kategorii není žádné audio.", true);
+  if (playable.length === 1) { togglePlaySong(playable[0].id, state.playQueuePlaylistId, true, null, state.playQueueFilter); return; }
+  playAdjacent(1);
+});
 
 on("allSongsNav", "click", () => selectPlaylist(null));
 on("newPlaylistBtn", "click", () => openPlaylistModal(null));
@@ -294,7 +309,7 @@ on("pasteClipboardPlBtn", "click", () => { const b = $("pasteClipboardPlBtn"), u
 on("playlistImportForm", "submit", startPlaylistImport);
 on("openPatchNotesBtn", "click", openPatchNotes);
 ["closePatchNotesBtn", "donePatchNotesBtn"].forEach((id) => on(id, "click", () => $("patchNotesModal").classList.remove("open")));
-on("playPlaylistBtn", "click", () => { const p = getPlaylistSongs(state.activePlaylistId).filter((s) => s.audioFile); if (!p.length) return showToast("Playlist nemá žádné audio.", true); state.playingId = null; togglePlaySong(p[0].id, state.activePlaylistId); });
+on("playPlaylistBtn", "click", () => { const p = getQueueSongs(state.activePlaylistId, state.searchFilter).filter((s) => s.audioFile); if (!p.length) return showToast("Playlist nemá žádné audio.", true); state.playingId = null; togglePlaySong(p[0].id, state.activePlaylistId, true, null, state.searchFilter); });
 ["closePlaylistModalBtn", "cancelPlaylistModalBtn"].forEach((id) => on(id, "click", closePlaylistModal));
 on("playlistForm", "submit", savePlaylist);
 on("playlistNav", "click", (e) => {
@@ -354,20 +369,22 @@ on("detailPlaylistBtn", "click", () => { if (state.selectedId) openAddToPlaylist
 on("detailEditBtn", "click", () => { if (state.selectedId) openEditModal(state.selectedId); });
 on("detailCloseMobile", "click", () => $("detailPane").classList.remove("mobile-open"));
 on("copyLyricsBtn", "click", () => {
-  const s = getSong(state.selectedId); if (!s?.lyrics?.trim()) return;
-  const plain = parseLyrics(s.lyrics).lines.map((l) => l.text).join("\n");
+  if (!state.parsedLyrics) return;
+  const plain = state.parsedLyrics.lines.map((l) => l.text).join("\n");
   navigator.clipboard?.writeText(plain).then(() => showToast("Lyrics zkopírovány do schránky")).catch(() => showToast("Kopírování selhalo", true));
 });
 on("playerTrackBtn", "click", () => {
   if (!state.playingId) return;
   if (state.settings.rightCollapsed) { state.settings.rightCollapsed = false; applyPanelStates(); saveSettings(); }
   selectSong(state.playingId, true);
-  let target = $("songsContainer").querySelector(`[data-id="${state.playingId}"]`);
+  let target = libraryWindow.locate(state.playingId);
   if (!target) {
-    if (state.searchQuery) { state.searchQuery = ""; $("searchInput").value = ""; $("searchClearBtn").style.display = "none"; }
+    setArtistView(false);
+    state.search = ""; $("searchInput").value = ""; $("clearSearchBtn").style.display = "none";
+    if (state.searchFilter !== "all") $("libraryFilterChips").querySelector('[data-filter="all"]').click();
     if (state.activePlaylistId) selectPlaylist(null);
     else renderLibrary();
-    target = $("songsContainer").querySelector(`[data-id="${state.playingId}"]`);
+    target = libraryWindow.locate(state.playingId);
   }
   if (target) {
     target.scrollIntoView({ behavior: state.settings.lightweightMode ? "auto" : "smooth", block: "center" });
@@ -541,14 +558,14 @@ on("queueDrawerBody", "click", (e) => {
   if (upEl) {
     const idx = +upEl.dataset.qUpIdx;
     const id = state.upNextQueue[idx];
-    if (id) { state.upNextQueue.splice(0, idx + 1); renderQueuePill(); togglePlaySong(id, state.playQueuePlaylistId); }
+    if (id) { state.upNextQueue.splice(0, idx + 1); renderQueuePill(); togglePlaySong(id, state.playQueuePlaylistId, true, null, state.playQueueFilter); }
     return;
   }
   const upc = e.target.closest("[data-q-upcoming-id]");
   if (upc) {
     const id = upc.dataset.qUpcomingId;
     if (state.shuffle) state.shufflePreview = state.shufflePreview.filter((x) => x !== id);
-    togglePlaySong(id, state.playQueuePlaylistId);
+    togglePlaySong(id, state.playQueuePlaylistId, true, null, state.playQueueFilter);
   }
 });
 on("queueUpNextList", "dragstart", (e) => {

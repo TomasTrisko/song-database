@@ -121,6 +121,7 @@ async function translateCurrentLyrics() {
 
 let autoTrKey = "", autoTrTimer = null;
 function scheduleAutoTranslate(song) {
+  if (LyricVersions.active(song)) return;
   if (!song?.lyrics?.trim() || !state.serverAvailable || !state.activeTranslationLang || state.translationMode === "original") return;
   const ck = trCacheKey(song, state.activeTranslationLang);
   if (state.translationCache[ck] || autoTrKey === ck) return;
@@ -143,8 +144,9 @@ function scheduleAutoTranslate(song) {
 }
 
 function renderLyricsView(song, force = false) {
+  const version = LyricVersions.render(song);
   const el = $("detailLyrics"), badge = $("syncBadge"), syncBtn = $("syncLyricsBtn"), copyBtn = $("copyLyricsBtn"), bar = $("syncToolbar"), trBar = $("translateBar"), trModes = $("translateModes");
-  if (!song?.lyrics?.trim()) {
+  if (!version && !song?.lyrics?.trim()) {
     state.parsedLyrics = null; state.renderedLyricsKey = ""; state.activeLyricIdx = -1;
     badge.style.display = syncBtn.style.display = copyBtn.style.display = "none";
     bar.classList.remove("active"); trBar.classList.remove("visible");
@@ -159,20 +161,21 @@ function renderLyricsView(song, force = false) {
     el.querySelector(`[data-lyric-idx="${state.syncCursor >= 0 ? state.syncCursor : state.activeLyricIdx}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
     return;
   }
-  bar.classList.remove("active"); trBar.classList.add("visible");
-  const lang = getSelectedTranslateLang(), cached = lang ? state.translationCache[trCacheKey(song, lang)] : null;
+  bar.classList.remove("active"); trBar.classList.toggle("visible", !version);
+  const lang = getSelectedTranslateLang(), cached = !version && lang ? state.translationCache[trCacheKey(song, lang)] : null;
   const showTr = Boolean(cached && state.activeTranslationLang === lang && state.translationMode !== "original");
   trModes.classList.toggle("visible", Boolean(cached && state.activeTranslationLang === lang));
   trModes.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.trMode === state.translationMode));
 
-  const key = `${song.id}::${song.lyrics}::${showTr ? `${lang}:${state.translationMode}` : "orig"}`;
+  const key = `${song.id}::${song.lyrics}::${version ? version.id + ":" + version.text : showTr ? `${lang}:${state.translationMode}` : "orig"}`;
   if (force || state.renderedLyricsKey !== key) {
-    state.parsedLyrics = parseLyrics(song.lyrics); state.renderedLyricsKey = key; state.activeLyricIdx = -1;
+    state.parsedLyrics = version ? LyricVersions.align(song.lyrics, version.text) : parseLyrics(song.lyrics);
+    state.renderedLyricsKey = key; state.activeLyricIdx = -1;
     const isLrc = state.parsedLyrics.mode === "lrc";
     badge.style.display = "inline-flex"; badge.className = "sync-badge " + (isLrc ? "synced" : "auto");
     badge.innerHTML = isLrc ? ICON.check(14) : ICON.close(14);
     badge.title = isLrc ? "Synchronizované LRC lyrics" : "Auto-odhad času";
-    syncBtn.style.display = song.audioFile ? "inline-flex" : "none";
+    syncBtn.style.display = song.audioFile && !version ? "inline-flex" : "none";
     syncBtn.textContent = isLrc ? "Přesync" : "Synchronizovat";
     el.innerHTML = state.parsedLyrics.lines.map((l, i) => {
       if (l.isEmpty) return `<div class="lyric-gap"></div>`;
@@ -187,12 +190,28 @@ function renderLyricsView(song, force = false) {
   updateActiveLyric(false);
 }
 
-let cachedAutoTimesKey = "", cachedAutoTimes = null, cachedDetailLyricNodes = [], cachedFsLyricNodes = [];
+let cachedAutoLines, cachedAutoDuration, cachedAutoTimes = null, cachedDetailLyricNodes = [], cachedFsLyricNodes = [];
 function getCachedAutoTimes(lines, dur) {
   if (!isFinite(dur) || dur <= 0) return null;
-  const k = `${state.renderedLyricsKey}::${Math.round(dur)}`;
-  if (k !== cachedAutoTimesKey) { cachedAutoTimesKey = k; cachedAutoTimes = computeAutoTimes(lines, dur); }
+  if (lines !== cachedAutoLines || Math.round(dur) !== cachedAutoDuration) {
+    cachedAutoLines = lines;
+    cachedAutoDuration = Math.round(dur);
+    cachedAutoTimes = computeAutoTimes(lines, dur);
+  }
   return cachedAutoTimes;
+}
+
+// Both parsed LRC and estimated timestamps are sorted. Pick the last match
+// even on duplicate timestamps, backward seeks and gaps between verses.
+function lyricAtTime(lines, times, time) {
+  let low = 0, high = lines.length;
+  while (low < high) {
+    const mid = (low + high) >>> 1;
+    if ((times ? times[mid] : lines[mid].time) <= time) low = mid + 1;
+    else high = mid;
+  }
+  while (low && lines[low - 1].isEmpty) low--;
+  return low - 1;
 }
 
 function updateActiveLyric(scroll = true) {
@@ -204,17 +223,26 @@ function updateActiveLyric(scroll = true) {
   }
   const lines = state.parsedLyrics.lines, t = audioEl.currentTime; let idx = -1;
   if (state.parsedLyrics.mode === "lrc") {
-    for (let i = 0; i < lines.length; i++) if (!lines[i].isEmpty && lines[i].time !== null && lines[i].time <= t + 0.08) idx = i;
+    idx = lyricAtTime(lines, null, t + 0.08);
   } else {
     const auto = getCachedAutoTimes(lines, audioEl.duration);
-    if (auto) for (let i = 0; i < lines.length; i++) if (!lines[i].isEmpty && auto[i] <= t) idx = i;
+    if (auto) idx = lyricAtTime(lines, auto, t);
   }
   if (idx === state.activeLyricIdx) return;
+  const previous = state.activeLyricIdx;
   state.activeLyricIdx = idx;
   const nodes = cachedDetailLyricNodes.length ? cachedDetailLyricNodes : $("detailLyrics").querySelectorAll(".lyric-line");
   let activeEl = null;
-  for (let i = 0; i < nodes.length; i++) {
+  const from = Math.min(previous, idx), to = Math.max(previous, idx);
+  let start = 0, end = nodes.length;
+  while (start < end) {
+    const mid = (start + end) >>> 1;
+    if (+nodes[mid].dataset.lyricIdx < from) start = mid + 1;
+    else end = mid;
+  }
+  for (let i = start; i < nodes.length; i++) {
     const n = nodes[i], li = +n.dataset.lyricIdx, isAct = li === idx;
+    if (li > to) break;
     n.classList.toggle("active", isAct); n.classList.toggle("past", idx >= 0 && li < idx);
     if (isAct) activeEl = n;
   }
@@ -226,8 +254,8 @@ function updateActiveLyric(scroll = true) {
 }
 
 function seekToLyricIndex(idx) {
-  const song = getSong(state.playingId || state.selectedId);
-  if (!song?.audioFile || !song.lyrics?.trim()) return;
+  const song = getSong(state.selectedId);
+  if (!song?.audioFile || !state.parsedLyrics) return;
   const parsed = state.parsedLyrics && state.selectedId === song.id ? state.parsedLyrics : parseLyrics(song.lyrics);
   const line = parsed?.lines?.[idx];
   let t = parsed.mode === "lrc" && line?.time !== null && line?.time !== undefined ? line.time : computeAutoTimes(parsed.lines, audioEl.duration)?.[idx] ?? null;
@@ -310,6 +338,7 @@ async function setWakeLock(onFlag) {
 function renderFsLyrics(force = false) {
   const song = getSong(state.playingId || state.selectedId);
   if (!song) return;
+  const version = LyricVersions.active(song);
   const changed = fsLastSongId !== song.id; fsLastSongId = song.id;
   if (state.playingId && state.selectedId !== state.playingId) { state.selectedId = state.playingId; renderLyricsView(song, false); }
   if (state.activeTranslationLang && state.translationMode !== "original") scheduleAutoTranslate(song);
@@ -338,19 +367,19 @@ function renderFsLyrics(force = false) {
     pm.innerHTML = bits.join("");
   }
 
-  const lang = state.activeTranslationLang || getSelectedTranslateLang(), cached = lang ? state.translationCache[trCacheKey(song, lang)] : null;
+  const lang = state.activeTranslationLang || getSelectedTranslateLang(), cached = !version && lang ? state.translationCache[trCacheKey(song, lang)] : null;
   const showTr = Boolean(cached && state.activeTranslationLang === lang && state.translationMode !== "original");
   const fsTrBtn = $("fsTranslateBtn"), fsTrLbl = $("fsTranslateLabel");
   if (fsTrBtn) {
     fsTrBtn.classList.toggle("active", showTr);
-    fsTrBtn.disabled = !song.lyrics?.trim();
+    fsTrBtn.disabled = Boolean(version) || !song.lyrics?.trim();
   }
   if (fsTrLbl && !fsTrBtn?.dataset.loading) fsTrLbl.textContent = showTr ? "Originál" : "Přeložit";
   syncInstrumentalButtons();
-  const key = `${song.id}::${song.lyrics || ""}::${showTr ? `${lang}:${state.translationMode}` : "orig"}`;
+  const key = `${song.id}::${song.lyrics || ""}::${version ? version.id + ":" + version.text : showTr ? `${lang}:${state.translationMode}` : "orig"}`;
   if (force || fsRenderedKey !== key) {
     fsRenderedKey = key;
-    if (!song.lyrics?.trim()) $("fsLyricsContent").innerHTML = `<div class="fs-lyric-line" style="cursor:default;">Tato písnička zatím nemá lyrics.</div>`;
+    if (!version && !song.lyrics?.trim()) $("fsLyricsContent").innerHTML = `<div class="fs-lyric-line" style="cursor:default;">Tato písnička zatím nemá lyrics.</div>`;
     else {
       const parsed = state.parsedLyrics && state.selectedId === song.id ? state.parsedLyrics : parseLyrics(song.lyrics);
       $("fsLyricsContent").innerHTML = parsed.lines.map((l, i) => l.isEmpty ? `<div class="fs-lyric-gap"></div>` :

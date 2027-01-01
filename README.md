@@ -2,6 +2,17 @@
 
 Lokální desktopový hudební přehrávač **Pulse** pro Windows bez nutnosti instalovat Node.js, Python ani externí knihovny. Běží přes vestavěný Windows PowerShell HTTP server a ukládá veškerá data (audio, čtvercové covery `1:1`, synchronizované lyrics, BPM, statistiky poslechu, playlisty i nastavení) lokálně do složky `data/`.
 
+## Vlastní lyrics a synchronizace s Androidem v1.0.59
+
+[Stáhnout APK](https://github.com/TomasTrisko/song-app-mobile/releases/download/v1.0.59/SongApp-Mobile.apk) · [Pulse pro Windows](https://github.com/TomasTrisko/song-database)
+
+1. Na PC v detailu skladby stiskni **+ vedle Lyrics**. Na telefonu otevři přehrávač → **Lyrics → ＋ Lyrics**.
+2. Zadej jazyk nebo název, vlož text nebo vyber soubor TXT či LRC v UTF-8. Ulož verzi. Výběrem **Originál** se vrátíš k původnímu textu.
+3. Časy z LRC mají přednost. U prostého textu se časování přebírá z originálu podle neprázdných řádků. Při různém počtu řádků je přibližné. Bez časů v originálu Pulse použije délku skladby.
+4. Aktualizuj obě zařízení. Na PC zachovej složku `data/`, restartuj `spustit.bat` a obnov stránku přes Ctrl+F5. V **Sync PC ↔ Mobil** zapni synchronizaci na PC, na telefonu zadej adresu a PIN z PC a spusť obousměrné sloučení. Po dokončení obnov otevřenou knihovnu. Před prvním sloučením si vytvoř zálohu.
+5. Každá verze se přenáší samostatně včetně úprav a smazání. U stejné verze vyhraje novější změna podle času zařízení, proto používej automatické nastavení hodin. Dvě nezávisle založené verze se stejným názvem zůstanou oddělené. Výběr zobrazené verze zůstává místní.
+
+
 ---
 
 ## Požadavky a spuštění
@@ -104,7 +115,9 @@ song-database/
 
 Klikni na interpreta u skladby. Připnutí skladby nebo playlistu najdeš na PC pod pravým tlačítkem a na mobilu dlouhým podržením. Připnuté položky mají ikonu a zůstávají na zařízení. Hromadně lze změnit interpreta a album přes Přehled.
 
-Pulse Radio přidá do fronty až 15 skladeb podle blízkosti BPM, interpreta a alba. Přehled → Přechody zapíná automatické prolínání a hledání ticha. Výchozí stav je vypnuto. Funkce vyžaduje otevřený přehrávač v popředí, běžnou rychlost a podporovaný formát.
+Pulse Radio přidá do fronty až 15 skladeb podle blízkosti BPM, interpreta a alba.
+
+Knihovna vykresluje viditelné řádky a dva rezervní řádky na každé straně. Při posouvání zachovává karty, které zůstávají na obrazovce. Pro vyhledávání v celé knihovně použij Ctrl+K.
 
 Pro Pulse Connect aktualizuj obě zařízení, zapni Sync na PC, na mobilu ulož adresu a PIN pomocí náhledu synchronizace. V Přehledu na PC povol Pulse Connect a na telefonu otevři stejnou položku. Používej jen v důvěryhodné síti. Pro přenos pozice musí být stejná skladba v obou knihovnách. Audio se nepřenáší.
 

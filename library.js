@@ -182,6 +182,7 @@ function formatBpmText(song) {
 function renderLibrary() {
   $("artistCount").textContent = new Set(state.songs.map(artistKey)).size;
   if(state.artistView){
+    libraryWindow.clear();
     $("songCount").textContent=state.songs.length;
     return renderArtistDirectory();
   }
@@ -195,6 +196,7 @@ function renderLibrary() {
   $("listViewBtn").classList.toggle("active", viewMode === "list");
 
   const container = $("songsContainer");
+  if (!songs.length) libraryWindow.clear();
   if (!state.songs.length) {
     container.innerHTML = `<div class="empty-state"><div class="empty-icon">${ICON.music(30)}</div><h2>Zatím tu nejsou žádné písničky</h2><p>Přidejte svou první písničku, volitelný cover art a lyrics.</p><button class="btn btn-primary" onclick="openAddModal()">+ Přidat první písničku</button></div>`;
     return;
@@ -208,7 +210,7 @@ function renderLibrary() {
 
   const useGrid = showCovers() && viewMode === "grid";
   if (useGrid) {
-    container.innerHTML = `<div class="songs-grid">${songs.map((s) => {
+    libraryWindow.render(songs, useGrid, (s) => {
       const playing = state.playingId === s.id && !audioEl.paused;
       const st = getSongStat(s.id);
       const timePill = st.totalSeconds >= 60 ? `<span class="card-time-pill">${formatListenMinutes(st.totalSeconds)}</span>` : "";
@@ -219,10 +221,10 @@ function renderLibrary() {
           <div class="card-artist" title="${escapeHtml(s.artist || "Neznámý interpret")}">${escapeHtml(s.artist || "Neznámý interpret")}</div>
           <div class="card-badges">${state.settings.showBpmBadges ? `<span class="badge bpm-badge${getValidBpm(s) ? "" : " bpm-empty"}">${escapeHtml(formatBpmText(s))}</span>` : ""}${s.lyrics?.trim() ? `<span class="badge lyrics">Lyrics</span>` : ""}${!s.audioFile ? `<span class="badge no-audio">Bez audia</span>` : ""}</div>
         </div></div>`;
-    }).join("")}</div>`;
+    });
   } else {
     const inPl = Boolean(activePl && !activePl.smart);
-    container.innerHTML = `<div class="songs-list ${songs.length > 1 ? "has-divider" : ""}">${songs.map((s) => {
+    libraryWindow.render(songs, useGrid, (s) => {
       const playing = state.playingId === s.id && !audioEl.paused;
       const st = getSongStat(s.id);
       const sub = [s.artist || "Neznámý interpret", s.album].filter(Boolean).join(" • ");
@@ -236,7 +238,7 @@ function renderLibrary() {
           <button class="icon-btn" data-action="edit" data-id="${s.id}" title="Upravit">${ICON.edit(15)}</button>
           <button class="icon-btn danger" data-action="delete" data-id="${s.id}" title="Smazat">${ICON.trash(15)}</button>
         </div></div>`;
-    }).join("")}</div>`;
+    });
   }
 }
 

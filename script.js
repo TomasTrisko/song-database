@@ -220,7 +220,7 @@ const loadRawLocalSettings = () => {
 };
 
 const state = {
-  songs: [], playlists: [], activePlaylistId: null, artistView: false, playQueuePlaylistId: null,
+  songs: [], playlists: [], activePlaylistId: null, artistView: false, playQueuePlaylistId: null, playQueueFilter: "all",
   editingPlaylistId: null, addToPlaylistSongId: null, search: "", searchFilter: "all",
   selectedId: null, playingId: null, editingId: null, deletingId: null,
   pendingAudioFile: null, pendingCoverFile: null, removeCoverFlag: false, pendingInstrumentalFile: null, removeInstrumentalFlag: false, stagingToken: null,

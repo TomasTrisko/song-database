@@ -188,6 +188,9 @@
             <div class="lyrics-bar">
               <span>Lyrics</span>
               <div class="lyrics-bar-right">
+                <button type="button" class="icon-btn lyrics-mini-btn" id="addLyricVersion" title="Přidat lyrics" aria-label="Přidat lyrics">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
                 <button class="icon-btn lyrics-mini-btn" id="detailBpmTesterBtn" title="BPM Tester — ověřit a doladit BPM s metronomem" aria-label="BPM Tester" style="display:none;">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
                 </button>
@@ -205,6 +208,10 @@
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
                 </button>
               </div>
+            </div>
+            <div id="lyricVersionBar" hidden>
+              <select id="lyricVersion" aria-label="Verze lyrics"></select>
+              <button type="button" class="btn btn-secondary btn-xs" id="editLyricVersion">Upravit</button>
             </div>
             <div class="translate-bar" id="translateBar">
               <div class="translate-row">
@@ -363,6 +370,35 @@
   </aside>
 
   <!-- Add / Edit Song Modal -->
+  <dialog id="lyricEditor" aria-labelledby="lyricEditorTitle">
+    <form class="modal" id="lyricVersionForm">
+      <div class="modal-header">
+        <h2 id="lyricEditorTitle">Přidat lyrics</h2>
+        <button type="button" class="icon-btn" id="closeLyricEditor" aria-label="Zavřít">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="lyricLanguage">Jazyk nebo název verze</label>
+          <input type="text" id="lyricLanguage" placeholder="Např. Ukrajinština" maxlength="64" required autofocus />
+        </div>
+        <div class="field">
+          <div class="lyric-file-row">
+            <label for="lyricVersionText">Text skladby</label>
+            <button type="button" id="chooseLyricFile" class="btn btn-secondary btn-xs">Načíst TXT / LRC</button>
+            <input id="lyricFile" type="file" accept=".txt,.lrc" hidden />
+          </div>
+          <textarea id="lyricVersionText" rows="10" placeholder="Vlož text po řádcích. Bez časových značek použiju časy originálu." required maxlength="100000"></textarea>
+        </div>
+        <p id="lyricTimingInfo" aria-live="polite"></p>
+        <p id="lyricVersionError" role="alert" hidden></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="deleteLyricVersion">Smazat</button>
+        <button type="button" class="btn btn-secondary" id="cancelLyricEditor">Zrušit</button>
+        <button type="submit" class="btn btn-primary" id="saveLyricVersion">Uložit</button>
+      </div>
+    </form>
+  </dialog>
   <div class="modal-overlay" id="songModal">
     <div class="modal">
       <div class="modal-header">

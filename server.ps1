@@ -469,6 +469,22 @@ function Read-SongList {
     return $arr
 }
 
+function Merge-LyricVersions($song, $incoming) {
+    $items = @{}
+    foreach ($v in (@($song.lyricVersions) + @($incoming))) {
+        if (!$v -or $v.id -notmatch '^[a-zA-Z0-9_-]{1,64}$') { continue }
+        $old = $items[$v.id]
+        $stamp = [long]$v.updatedAt
+        if ($old -and ([long]$old.updatedAt -gt $stamp -or ([long]$old.updatedAt -eq $stamp -and !$v.deleted))) { continue }
+        if ($v.deleted -eq $true) {
+            $items[$v.id] = [PSCustomObject]@{ id=[string]$v.id; updatedAt=$stamp; deleted=$true }
+        } elseif ($v.label -and $v.text -and $v.label.Length -le 64 -and $v.text.Length -le 100000) {
+            $items[$v.id] = [PSCustomObject]@{ id=[string]$v.id; updatedAt=$stamp; label=[string]$v.label; text=[string]$v.text }
+        }
+    }
+    $song | Add-Member -NotePropertyName lyricVersions -NotePropertyValue @($items.Values | Sort-Object id) -Force
+}
+
 function Write-SongList($Songs) {
     $arr = @($Songs)
     if ($arr.Count -eq 0) {
@@ -2672,8 +2688,33 @@ try {
                         $target | Add-Member -NotePropertyName "bpmVerified" -NotePropertyValue ([bool]$body.bpmVerified) -Force
                     }
                 }
+                if (Test-JsonProp $body "lyricVersion") {
+                    $v = $body.lyricVersion
+                    $vid = [string]$v.id
+                    $label = ([string]$v.label).Trim()
+                    $text = ([string]$v.text).Trim()
+                    if ($vid -notmatch '^[a-zA-Z0-9_-]{1,64}$' -or ($v.remove -ne $true -and (!$label -or !$text -or $label.Length -gt 64 -or $text.Length -gt 100000))) {
+                        Send-TextResponse $stream 400 '{"error":"Invalid lyric version"}'
+                        continue
+                    }
+                    $stamp = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+                    foreach ($prev in $target.lyricVersions) {
+                        if ($prev.id -eq $vid) { $stamp = [Math]::Max($stamp, ([long]$prev.updatedAt + 1)) }
+                    }
+                    $versions = @($target.lyricVersions | Where-Object { $_ -and $_.id -ne $vid })
+                    if ($v.remove -ne $true) {
+                        if ($versions | Where-Object { !$_.deleted -and $_.label -eq $label }) {
+                            Send-TextResponse $stream 409 '{"error":"Duplicate lyric version"}'
+                            continue
+                        }
+                        $versions += [PSCustomObject]@{ id=$vid; label=$label; text=$text; updatedAt=$stamp }
+                    } else {
+                        $versions += [PSCustomObject]@{ id=$vid; deleted=$true; updatedAt=$stamp }
+                    }
+                    $target | Add-Member -NotePropertyName lyricVersions -NotePropertyValue $versions -Force
+                }
                 if ($null -ne $body.lyrics) {
-                    $target.lyrics = [string]$body.lyrics
+                    $target | Add-Member -NotePropertyName lyrics -NotePropertyValue ([string]$body.lyrics) -Force
                     $songDir = Join-Path $DataDir $id
                     if (-not (Test-Path $songDir)) { New-Item -ItemType Directory -Path $songDir -Force | Out-Null }
                     $lyricsFile = Join-Path $songDir "lyrics.txt"
@@ -3997,6 +4038,7 @@ try {
                         title                 = if ($s.title) { [string]$s.title } else { "" }
                         artist                = if ($s.artist) { [string]$s.artist } else { "" }
                         album                 = if ($s.album) { [string]$s.album } else { "" }
+                        lyricVersions         = @($s.lyricVersions | Where-Object { $_ })
                         lyrics                = if ($s.lyrics) { [string]$s.lyrics } else { "" }
                         favorite              = if ($null -ne $s.favorite) { [bool]$s.favorite } else { $false }
                         metaUpdatedAt         = if ((Test-JsonProp $s "metaUpdatedAt") -and $null -ne $s.metaUpdatedAt) { [long]$s.metaUpdatedAt } else { 0L }
@@ -4069,6 +4111,7 @@ try {
                 $songs = @(Read-SongList)
                 $existing = $songs | Where-Object { $_.id -eq $sid } | Select-Object -First 1
                 if ($existing) {
+                    if ($body.lyricVersions) { Merge-LyricVersions $existing $body.lyricVersions }
                     $exMetaTs = if ((Test-JsonProp $existing "metaUpdatedAt") -and $null -ne $existing.metaUpdatedAt) { [long]$existing.metaUpdatedAt } else { 0L }
                     if ($inMetaTs -ge $exMetaTs) {
                         if ($body.title) { $existing.title = ([string]$body.title).Trim() }
@@ -4118,6 +4161,7 @@ try {
                         coverFile             = $null
                         createdAt             = if ($body.createdAt) { [string]$body.createdAt } else { (Get-Date).ToString("o") }
                     }
+                    if ($body.lyricVersions) { Merge-LyricVersions $newSong $body.lyricVersions }
                     $songs = @($newSong) + $songs
                     Write-SongList $songs
                     $SyncState["dataVersion"] = [int]$SyncState["dataVersion"] + 1
@@ -4189,6 +4233,7 @@ try {
                     foreach ($upd in @($body.songUpdates)) {
                         if (-not $upd.id -or -not $songMap.ContainsKey([string]$upd.id)) { continue }
                         $t = $songMap[[string]$upd.id]
+                        if ($upd.lyricVersions) { Merge-LyricVersions $t $upd.lyricVersions; $changed = $true }
                         $inMetaTs = if ((Test-JsonProp $upd "metaUpdatedAt") -and $null -ne $upd.metaUpdatedAt) { [long]$upd.metaUpdatedAt } else { 0L }
                         $curMetaTs = if ((Test-JsonProp $t "metaUpdatedAt") -and $null -ne $t.metaUpdatedAt) { [long]$t.metaUpdatedAt } else { 0L }
                         if ($inMetaTs -ge $curMetaTs -and ($inMetaTs -gt 0 -or $curMetaTs -eq 0)) {

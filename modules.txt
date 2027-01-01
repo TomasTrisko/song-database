@@ -2,8 +2,10 @@ pulse-stats.js
 pulse-wrapped.js
 script.js
 statistics.js
+library-window.js
 library.js
 player-view.js
+lyric-versions.js
 lyrics.js
 player.js
 queue.js
@@ -19,7 +21,6 @@ controls.js
 pulse-home.js
 pulse-doctor.js
 pulse-discovery.js
-pulse-mix.js
 pulse-connect.js
 artists.js
 shortcuts.js

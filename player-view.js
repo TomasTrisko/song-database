@@ -1,7 +1,7 @@
 function renderPlayer() {
   const song = getSong(state.playingId), hasAudio = Boolean(song?.audioFile);
   $("playPauseBtn").disabled = $("seekBar").disabled = $("abLoopBtn").disabled = !hasAudio;
-  const qLen = getPlaylistSongs(state.playQueuePlaylistId).filter((s) => s.audioFile).length;
+  const qLen = getPlayableQueue().length;
   $("prevBtn").disabled = $("nextBtn").disabled = qLen < 2;
   $("shuffleBtn").classList.toggle("active", state.shuffle);
   $("repeatBtn").classList.toggle("active", state.repeatMode !== "off");
