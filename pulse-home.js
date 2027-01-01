@@ -21,8 +21,7 @@ const PulseHome = (() => {
 
   const bar = document.createElement('div');
   bar.className = 'pulse-tools' + (mobile ? ' pulse-tools-mobile' : '');
-  if (mobile) library.before(bar);
-  else document.querySelector('.library-header-top').append(bar);
+  // Toolbar buttons are mounted in Sidebar Nástroje (PC) and Menu / Tabs (Mobile).
 
   const dialog = document.createElement('dialog');
   dialog.className = 'pulse-panel';
@@ -337,19 +336,20 @@ const PulseHome = (() => {
   }
 
   apply();
-  button(bar, 'Přehled', home, 'home');
-  if (mobile) button(bar, 'Interpreti', () => Discovery.artists(), 'artist');
-  button(bar, 'Kontrola', () => pulseDoctor(), 'doctor');
-  if (mobile) {
-    button(bar, 'Wrapped', () => pulseWrapped(), 'wrapped');
-  } else {
+  if (!mobile) {
     const wrapBtn = button($('statsWrappedCard').parentElement, 'Přehrát roční přehled', () => pulseWrapped(), 'wrapped');
     wrapBtn.className = 'btn btn-primary btn-compact';
+  } else {
+    button(bar, 'Přehled', home, 'home');
+    button(bar, 'Interpreti', () => Discovery.artists(), 'artist');
+    button(bar, 'Kontrola', () => pulseDoctor(), 'doctor');
+    button(bar, 'Wrapped', () => pulseWrapped(), 'wrapped');
   }
 
   return {
     mobile,
     config,
+    openHome: home,
     node,
     button,
     panel,

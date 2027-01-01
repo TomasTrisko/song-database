@@ -153,7 +153,7 @@ function renderLyricsView(song, force = false) {
     el.innerHTML = `<div class="lyrics-empty">Tato písnička zatím nemá zadaný text.<div style="margin-top:12px;"><button type="button" class="btn btn-secondary btn-compact" onclick="findLyricsForSelectedSong()">${ICON.search(14)}<span>Najít lyrics automaticky</span></button></div></div>`;
     return;
   }
-  copyBtn.style.display = "inline-flex";
+  copyBtn.style.display = "flex";
   if (state.syncMode) {
     badge.style.display = "inline-flex"; badge.className = "sync-badge auto"; badge.textContent = "●";
     syncBtn.style.display = "none"; trBar.classList.remove("visible"); bar.classList.add("active");
@@ -175,8 +175,10 @@ function renderLyricsView(song, force = false) {
     badge.style.display = "inline-flex"; badge.className = "sync-badge " + (isLrc ? "synced" : "auto");
     badge.innerHTML = isLrc ? ICON.check(14) : ICON.close(14);
     badge.title = isLrc ? "Synchronizované LRC lyrics" : "Auto-odhad času";
-    syncBtn.style.display = song.audioFile && !version ? "inline-flex" : "none";
-    syncBtn.textContent = isLrc ? "Přesync" : "Synchronizovat";
+    syncBtn.style.display = song.audioFile && !version ? "flex" : "none";
+    const syncLbl = syncBtn.querySelector("span");
+    if (syncLbl) syncLbl.textContent = isLrc ? "Přesync lyrics" : "Synchronizovat lyrics";
+    else syncBtn.textContent = isLrc ? "Přesync" : "Synchronizovat";
     el.innerHTML = state.parsedLyrics.lines.map((l, i) => {
       if (l.isEmpty) return `<div class="lyric-gap"></div>`;
       const tt = l.time !== null ? `<span class="lyric-time">${formatTime(l.time)}</span>` : "";

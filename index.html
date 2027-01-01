@@ -50,6 +50,10 @@
         Přidat písničku
       </button>
 
+      <button class="panel-toggle-btn" id="focusModeBtn" title="Režim soustředění (Alt+F)" aria-label="Režim soustředění">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg>
+      </button>
+
       <button class="panel-toggle-btn" id="toggleRightPaneBtn" title="Zasunout / vysunout pravý panel (Lyrics)">
         <svg id="rightPanelArrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/><polyline points="9 9 12 12 9 15"/></svg>
       </button>
@@ -61,8 +65,13 @@
 
     <main class="workspace" id="workspace">
       <canvas id="bgVisualizerCanvas"></canvas>
+      <button type="button" class="focus-exit-btn" id="exitFocusModeBtn" title="Ukončit režim soustředění (Esc / Alt+F)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        <span>Ukončit soustředění</span>
+      </button>
 
       <aside class="sidebar">
+        <div class="sidebar-group-label">Knihovna</div>
         <div class="sidebar-section">
           <div class="nav-item active" id="allSongsNav">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
@@ -70,44 +79,42 @@
             <span class="nav-count" id="allSongsCount">0</span>
           </div>
           <button type="button" id="artistsNav" class="nav-item">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 5 0 0 1 14 0v2M16 3a4 4 0 0 1 0 8m2 3a6 5 0 0 1 4 5v2"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 5 0 0 1 14 0v2M16 3a4 4 0 0 1 0 8m2 3a6 6 0 0 1 4 5v2"/></svg>
             <span class="nav-item-name">Interpreti</span>
             <span class="nav-count" id="artistCount">0</span>
           </button>
+          <button type="button" id="recentNav" class="nav-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span class="nav-item-name">Nedávno hrané</span>
+          </button>
+        </div>
+        <div class="sidebar-heading">
+          <span>Playlisty</span>
+          <button type="button" class="sidebar-add-btn" id="playlistAddMenuBtn" title="Přidat nebo importovat playlist" aria-haspopup="true" aria-expanded="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+        <div class="playlist-nav" id="playlistNav"></div>
+        <div class="sidebar-footer">
           <div class="nav-item" id="openStatsNav" title="Statistiky poslechu a Pulse Wrapped">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
             <span class="nav-item-name">Statistiky</span>
             <span class="nav-count" id="sidebarStatsBadge">0m</span>
           </div>
-          <div class="nav-item" id="openSyncNav" title="Wi-Fi / Mobilní data synchronizace PC ↔ Mobil">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-            <span class="nav-item-name">Sync PC ↔ Mobil</span>
-            <span class="sync-dot-pill" id="sidebarSyncDot">OFF</span>
-          </div>
-          <div class="nav-item" id="openTournamentNav" title="Turnaj písniček (1v1 vyřazovací pavouk až do TOP 1)">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-            <span class="nav-item-name">Turnaj písniček</span>
-          </div>
-          <div class="nav-item" id="openQuizNav" title="Hudební kvíz — Poznej písničku ze své knihovny">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            <span class="nav-item-name">Hudební kvíz</span>
-          </div>
+          <button type="button" class="nav-item" id="openToolsNav" title="Turnaj, kvíz, kontrola, hromadná úprava a sync" aria-haspopup="true" aria-expanded="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span class="nav-item-name">Nástroje</span>
+            <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <button type="button" class="nav-item" id="openConnectNav" title="Pulse Connect — vzdálené ovládání">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="14" height="10" rx="2"/><rect x="16" y="10" width="6" height="11" rx="1.5"/><line x1="6" y1="17" x2="12" y2="17"/></svg>
+            <span class="nav-item-name">Pulse Connect</span>
+          </button>
+          <button type="button" class="nav-item" id="openSettingsNav" title="Nastavení aplikace">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span class="nav-item-name">Nastavení</span>
+          </button>
         </div>
-        <div class="sidebar-heading">
-          <span>Playlisty</span>
-          <div class="row-gap-sm">
-            <button class="sidebar-add-btn" id="newSmartPlaylistBtn" title="Nový chytrý / BPM playlist (podle tempa BPM nebo pravidel)">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            </button>
-            <button class="sidebar-add-btn" id="importPlaylistBtn" title="Stáhnout celý playlist nebo album (YouTube / YT Music / Spotify)">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            </button>
-            <button class="sidebar-add-btn" id="newPlaylistBtn" title="Nový playlist">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </button>
-          </div>
-        </div>
-        <div class="playlist-nav" id="playlistNav"></div>
       </aside>
 
       <section class="library-pane">
@@ -118,12 +125,20 @@
             <span class="queue-pill" id="queuePill" title="Otevřít frontu přehrávání (Q)"></span>
           </div>
           <div class="library-header-bar" id="libraryFilterBar">
-            <div class="filter-chips" id="libraryFilterChips">
-              <button type="button" class="filter-chip active" data-filter="all">Vše</button>
-              <button type="button" class="filter-chip" data-filter="top">Nejhranější</button>
-              <button type="button" class="filter-chip" data-filter="recent">Nedávno hrané</button>
-              <button type="button" class="filter-chip" data-filter="lyrics">S lyrics</button>
-              <button type="button" class="filter-chip" data-filter="instrumental">S instrumentálem</button>
+            <div class="library-filters-left">
+              <div class="filter-chips" id="libraryFilterChips">
+                <button type="button" class="filter-chip active" data-filter="all">Vše</button>
+                <button type="button" class="filter-chip" data-filter="top">Nejhranější</button>
+                <button type="button" class="filter-chip" data-filter="recent">Nedávno hrané</button>
+              </div>
+              <div class="adv-filter-wrap" id="advFilterWrap">
+                <button type="button" class="adv-filter-btn" id="advFiltersBtn" aria-expanded="false" aria-haspopup="true">
+                  <span>Filtry</span>
+                  <span class="adv-filter-badge" id="advFilterCount" style="display:none;">0</span>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <button type="button" class="adv-filter-clear" id="advFiltersClearBtn" title="Zrušit aktivní filtry" style="display:none;">&times;</button>
+              </div>
             </div>
             <div class="library-header-right">
               <button type="button" class="btn btn-secondary btn-compact" id="shuffleAllBtn" title="Spustit náhodné přehrávání (S)">
@@ -191,27 +206,17 @@
                 <button type="button" class="icon-btn lyrics-mini-btn" id="addLyricVersion" title="Přidat lyrics" aria-label="Přidat lyrics">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
                 </button>
-                <button class="icon-btn lyrics-mini-btn" id="detailBpmTesterBtn" title="BPM Tester — ověřit a doladit BPM s metronomem" aria-label="BPM Tester" style="display:none;">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
-                </button>
-                <button class="icon-btn lyrics-mini-btn" id="detailInstrumentalBtn" title="Přepnout Originál / Instrumentál (Karaoke)" style="display:none;">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-                </button>
-                <button class="icon-btn lyrics-mini-btn" id="openLyricCardBtn" title="Vytvořit kartu s citátem z lyrics (PNG)">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 9h6"/><path d="M7 13h10"/><path d="M7 17h4"/></svg>
-                </button>
-                <button class="icon-btn lyrics-mini-btn" id="copyLyricsBtn" title="Kopírovat text lyrics" style="display:none;">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                </button>
-                <button class="btn btn-secondary btn-xs" id="syncLyricsBtn" style="display:none;">Synchronizovat</button>
-                <button class="icon-btn lyrics-mini-btn" id="openFsLyricsBtn" title="Fullscreen lyrics (L)">
+                <button type="button" class="icon-btn lyrics-mini-btn" id="openFsLyricsBtn" title="Fullscreen lyrics (L)" aria-label="Fullscreen lyrics">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                </button>
+                <button type="button" class="icon-btn lyrics-mini-btn" id="lyricsMoreBtn" title="Další akce s lyrics" aria-label="Další akce s lyrics" aria-haspopup="true" aria-expanded="false">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
                 </button>
               </div>
             </div>
             <div id="lyricVersionBar" hidden>
-              <select id="lyricVersion" aria-label="Verze lyrics"></select>
-              <button type="button" class="btn btn-secondary btn-xs" id="editLyricVersion">Upravit</button>
+              <div class="lyric-version-chips" id="lyricVersionChips" role="tablist" aria-label="Verze lyrics"></div>
+              <select id="lyricVersion" hidden aria-label="Verze lyrics"></select>
             </div>
             <div class="translate-bar" id="translateBar">
               <div class="translate-row">
@@ -374,7 +379,9 @@
     <form class="modal" id="lyricVersionForm">
       <div class="modal-header">
         <h2 id="lyricEditorTitle">Přidat lyrics</h2>
-        <button type="button" class="icon-btn" id="closeLyricEditor" aria-label="Zavřít">✕</button>
+        <button type="button" class="icon-btn" id="closeLyricEditor" aria-label="Zavřít">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
       <div class="modal-body">
         <div class="field">
@@ -384,16 +391,23 @@
         <div class="field">
           <div class="lyric-file-row">
             <label for="lyricVersionText">Text skladby</label>
-            <button type="button" id="chooseLyricFile" class="btn btn-secondary btn-xs">Načíst TXT / LRC</button>
+            <span class="lyric-line-count" id="lyricLineCount"></span>
+            <button type="button" id="chooseLyricFile" class="btn btn-secondary btn-xs">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Načíst TXT / LRC</span>
+            </button>
             <input id="lyricFile" type="file" accept=".txt,.lrc" hidden />
           </div>
           <textarea id="lyricVersionText" rows="10" placeholder="Vlož text po řádcích. Bez časových značek použiju časy originálu." required maxlength="100000"></textarea>
         </div>
-        <p id="lyricTimingInfo" aria-live="polite"></p>
-        <p id="lyricVersionError" role="alert" hidden></p>
+        <div id="lyricTimingInfo" class="lyric-timing-pill" aria-live="polite"></div>
+        <p id="lyricVersionError" class="lyric-error-banner" role="alert" hidden></p>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" id="deleteLyricVersion">Smazat</button>
+        <button type="button" class="btn btn-secondary btn-danger-soft" id="deleteLyricVersion">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+          <span>Smazat</span>
+        </button>
         <button type="button" class="btn btn-secondary" id="cancelLyricEditor">Zrušit</button>
         <button type="submit" class="btn btn-primary" id="saveLyricVersion">Uložit</button>
       </div>
@@ -407,6 +421,35 @@
       </div>
       <form id="songForm">
         <div class="modal-body">
+          <div class="add-source-picker" id="addSourcePicker" style="display:none;">
+            <button type="button" class="add-source-btn" data-add-source="yt-search">
+              <span class="add-source-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+              <span class="add-source-text"><strong>Hledat na YouTube</strong><small>Najdi skladbu podle názvu nebo interpreta</small></span>
+              <svg class="add-source-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <button type="button" class="add-source-btn" data-add-source="url">
+              <span class="add-source-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
+              <span class="add-source-text"><strong>Vložit odkaz</strong><small>YouTube, YouTube Music, Spotify nebo Suno</small></span>
+              <svg class="add-source-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <button type="button" class="add-source-btn" data-add-source="file">
+              <span class="add-source-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>
+              <span class="add-source-text"><strong>Nahrát soubor</strong><small>MP3, WAV, M4A, FLAC nebo OGG z počítače</small></span>
+              <svg class="add-source-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <div class="add-source-sep"></div>
+            <button type="button" class="add-source-btn secondary" data-add-source="playlist">
+              <span class="add-source-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+              <span class="add-source-text"><strong>Importovat playlist</strong><small>Stáhnout celé album nebo playlist na pozadí</small></span>
+              <svg class="add-source-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+
+          <div class="add-source-back-bar" id="addSourceBackBar" style="display:none;">
+            <button type="button" class="btn btn-secondary btn-xs" id="addSourceBackBtn">← Změnit zdroj</button>
+            <button type="button" class="btn btn-secondary btn-xs" id="addSourceManualToggleBtn">Zobrazit všechna pole</button>
+          </div>
+
           <div class="field import-box" id="urlImportBox">
             <div class="import-mode-tabs" id="importModeTabs">
               <button type="button" class="import-tab active" data-import-tab="yt-search">Hledat na YouTube</button>
@@ -436,6 +479,7 @@
             <div id="importStatus" class="import-status" style="display:none;"></div>
           </div>
 
+          <div id="songDetailsFields" class="song-details-fields">
           <div class="field">
             <label>Audio soubor písničky (MP3, WAV, OGG, FLAC, M4A...)</label>
             <label class="dropzone" id="audioDropzone">
@@ -504,6 +548,7 @@
               </div>
             </div>
             <textarea id="lyricsInput" placeholder="[00:12.50] První řádek textu..."></textarea>
+          </div>
           </div>
         </div>
         <div class="modal-footer">
@@ -602,157 +647,51 @@
 
       <div class="settings-shell">
         <nav class="settings-sidebar" id="settingsNav" aria-label="Kategorie nastavení">
-          <button type="button" class="settings-nav-btn active" data-settings-tab="lightweight">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            <span>Lightweight &amp; Výkon</span>
-            <span class="settings-nav-badge lw" id="navBadgeLw" style="display:none;">ZAP</span>
-          </button>
-          <button type="button" class="settings-nav-btn" data-settings-tab="appearance">
+          <button type="button" class="settings-nav-btn active" data-settings-tab="appearance">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
-            <span>Vzhled &amp; Barvy</span>
+            <span>Vzhled</span>
           </button>
-          <button type="button" class="settings-nav-btn" data-settings-tab="audio">
+          <button type="button" class="settings-nav-btn" data-settings-tab="playback">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-            <span>Zvuk &amp; Přehrávání</span>
+            <span>Přehrávání</span>
             <span class="settings-nav-badge timer" id="navBadgeSleep" style="display:none;">0m</span>
           </button>
-          <button type="button" class="settings-nav-btn" data-settings-tab="fullscreen">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-            <span>Fullscreen &amp; Lyrics</span>
+          <button type="button" class="settings-nav-btn" data-settings-tab="lyrics">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+            <span>Lyrics</span>
           </button>
           <button type="button" class="settings-nav-btn" data-settings-tab="library">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-            <span>Knihovna &amp; Data</span>
+            <span>Knihovna</span>
             <span class="settings-nav-badge" id="navBadgeStorage" style="display:none;">0 MB</span>
           </button>
-          <button type="button" class="settings-nav-btn" data-settings-tab="about">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.001M10 8h.001M14 8h.001M18 8h.001M8 12h.001M12 12h.001M16 12h.001M7 16h10"/></svg>
-            <span>Přehled &amp; Zkratky</span>
+          <button type="button" class="settings-nav-btn" data-settings-tab="sync">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            <span>Synchronizace</span>
+          </button>
+          <button type="button" class="settings-nav-btn" data-settings-tab="advanced">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Pokročilé</span>
+            <span class="settings-nav-badge lw" id="navBadgeLw" style="display:none;">ZAP</span>
           </button>
         </nav>
 
         <div class="settings-main" id="settingsMain">
           <div class="settings-search-empty" id="settingsSearchEmpty" style="display:none;">Žádné nastavení neodpovídá hledání.</div>
 
-          <!-- TAB 1: LIGHTWEIGHT & PERFORMANCE -->
-          <div class="settings-pane active" data-settings-pane="lightweight">
+          <!-- TAB 1: VZHLED -->
+          <div class="settings-pane active" data-settings-pane="appearance">
             <div class="settings-pane-head">
-              <h3>Lightweight &amp; Výkon</h3>
-              <p>Detailní kontrola nad zátěží CPU, GPU a RAM — zvukové efekty (Pitch, Reverb, EQ, Normalizace) zůstávají vždy plně funkční.</p>
-            </div>
-
-            <div class="lw-hero-card">
-              <div class="setting-row featured lw-master-row">
-                <div class="setting-info">
-                  <div class="setting-title row-gap-sm">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                    <span>Lightweight režim (Alt+L)</span>
-                  </div>
-                  <div class="setting-desc">Hlavní přepínač úsporného režimu. Všechny detailní volby níže si můžeš doladit přesně podle svého počítače.</div>
-                </div>
-                <label class="switch"><input type="checkbox" id="setLightweightMode" /><span class="switch-slider"></span></label>
-              </div>
-
-              <div class="lw-presets-bar">
-                <span class="lw-presets-label">Rychlý profil:</span>
-                <div class="lw-preset-chips" id="lwPresetChips">
-                  <button type="button" class="lw-preset-chip" data-lw-preset="ultra">Ultra úspora (0 % GPU)</button>
-                  <button type="button" class="lw-preset-chip" data-lw-preset="balanced">Vyvážený LW</button>
-                  <button type="button" class="lw-preset-chip" data-lw-preset="visual">Lehký vizuál (15 FPS)</button>
-                </div>
-              </div>
-
-              <div class="lw-status-strip" id="lwStatusStrip"></div>
-            </div>
-
-            <div class="settings-group" id="lwGranularCard">
-              <div class="setting-section-title">Detailní kontrola Lightweight režimu</div>
-              <div class="setting-row" id="rowLwKeepCovers">
-                <div class="setting-info">
-                  <div class="setting-title">Ponechat statické covery</div>
-                  <div class="setting-desc">Zobrazí obaly alb bez animací, záře a efektů (minimální zátěž CPU).</div>
-                </div>
-                <label class="switch"><input type="checkbox" id="setLwKeepCovers" /><span class="switch-slider"></span></label>
-              </div>
-              <div class="setting-row" id="rowLwStaticColors">
-                <div class="setting-info">
-                  <div class="setting-title">Ponechat statické barvy z coveru</div>
-                  <div class="setting-desc">Při změně skladby 1× vytáhne barvy z obalu a nastaví akcent — nulová zátěž při přehrávání.</div>
-                </div>
-                <label class="switch"><input type="checkbox" id="setLwStaticColors" /><span class="switch-slider"></span></label>
-              </div>
-              <div class="setting-row" id="rowLwVisualizer">
-                <div class="setting-info">
-                  <div class="setting-title">Vizualizér v Lightweight režimu</div>
-                  <div class="setting-desc">Úplně vypnout, nebo jednoduchý plochý EQ omezený na 15 FPS.</div>
-                </div>
-                <button type="button" class="custom-select-btn settings-select-btn" id="setLwVisualizerTrigger"><span id="setLwVisualizerLabel">Úplně vypnout</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg></button>
-              </div>
-              <div class="setting-row" id="rowLwTextOnlyFs">
-                <div class="setting-info">
-                  <div class="setting-title">Text-only Fullscreen (AMOLED #000)</div>
-                  <div class="setting-desc">Čistě černé pozadí ve Fullscreenu jen s textem písně a minimálním seekbarem (nulový canvas/blur).</div>
-                </div>
-                <label class="switch"><input type="checkbox" id="setLwTextOnlyFs" /><span class="switch-slider"></span></label>
-              </div>
-              <div class="setting-row" id="rowLwKeepAnimations">
-                <div class="setting-info">
-                  <div class="setting-title">Ponechat jemné UI přechody</div>
-                  <div class="setting-desc">Nechá ultralehké GPU přechody tlačítek a oken, zatímco těžké stíny, blur a vlny zůstanou vypnuté.</div>
-                </div>
-                <label class="switch"><input type="checkbox" id="setLwKeepAnimations" /><span class="switch-slider"></span></label>
-              </div>
-              <div class="setting-row" id="rowLwKeepFsBlur">
-                <div class="setting-info">
-                  <div class="setting-title">Ponechat statické rozmazané pozadí ve Fullscreenu</div>
-                  <div class="setting-desc">Využije jen 1 statickou vrstvu obalu bez animovaných vln a bez přepočítávání za běhu.</div>
-                </div>
-                <label class="switch"><input type="checkbox" id="setLwKeepFsBlur" /><span class="switch-slider"></span></label>
-              </div>
-              <div class="setting-row" id="rowLwCompactList">
-                <div class="setting-info">
-                  <div class="setting-title">Ultra-kompaktní seznam v Lightweight režimu</div>
-                  <div class="setting-desc">Zmenší výšku řádků a karet v knihovně pro bleskové scrollování u velkých knihoven.</div>
-                </div>
-                <label class="switch"><input type="checkbox" id="setLwCompactList" /><span class="switch-slider"></span></label>
-              </div>
-              <div class="setting-row" id="rowLwLyricInterval">
-                <div class="setting-info">
-                  <div class="setting-title">Frekvence kontroly lyrics v LW</div>
-                  <div class="setting-desc">Delší interval znamená méně probuzení CPU za sekundu během přehrávání.</div>
-                </div>
-                <button type="button" class="custom-select-btn settings-select-btn" id="setLwLyricIntervalTrigger"><span id="setLwLyricIntervalLabel">Vyvážená (250 ms)</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg></button>
-              </div>
+              <h3>Vzhled</h3>
+              <p>Téma, rozložení karet a vlastní 2-barevný gradient z cover artu.</p>
             </div>
 
             <div class="settings-group">
-              <div class="setting-section-title">Automatická ochrana výkonu</div>
-              <div class="setting-row">
-                <div class="setting-info">
-                  <div class="setting-title">Automatický Lightweight na pozadí</div>
-                  <div class="setting-desc">Při přepnutí na jinou kartu nebo minimalizaci prohlížeče pozastaví efekty a uvolní paměť.</div>
-                </div>
-                <label class="switch"><input type="checkbox" id="setAutoBackgroundLw" /><span class="switch-slider"></span></label>
+              <div class="setting-section-title">Téma &amp; Karty</div>
+              <div class="setting-row" id="rowThemeMode">
+                <div class="setting-info"><div class="setting-title">Barevný režim</div><div class="setting-desc">Dark nebo dynamické barvy z obalu skladby.</div></div>
+                <button type="button" class="custom-select-btn settings-select-btn" id="setThemeModeTrigger"><span id="setThemeModeLabel">Color-Dynamic-Dark</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg></button>
               </div>
-              <div class="setting-row">
-                <div class="setting-info">
-                  <div class="setting-title">Ochrana při sekání / pomalém PC</div>
-                  <div class="setting-desc">Co má Pulse udělat, když zjistí delší propad FPS při animacích.</div>
-                </div>
-                <button type="button" class="custom-select-btn settings-select-btn" id="setLwAutoOnLagTrigger"><span id="setLwAutoOnLagLabel">Zpomalit vlny</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg></button>
-              </div>
-            </div>
-          </div>
-
-          <!-- TAB 2: APPEARANCE & COLORS -->
-          <div class="settings-pane" data-settings-pane="appearance">
-            <div class="settings-pane-head">
-              <h3>Vzhled &amp; Barvy</h3>
-              <p>Barevný režim, animace pozadí, hustota rozhraní a vlastní 2-barevný gradient z cover artu.</p>
-            </div>
-
-            <div class="settings-group">
-              <div class="setting-section-title">Téma &amp; Rozhraní</div>
               <div class="setting-row">
                 <div class="setting-info">
                   <div class="setting-title">AMOLED Pure Black</div>
@@ -760,37 +699,26 @@
                 </div>
                 <label class="switch"><input type="checkbox" id="setAmoledBlack" /><span class="switch-slider"></span></label>
               </div>
-              <div class="setting-row" id="rowThemeMode">
-                <div class="setting-info"><div class="setting-title">Barevný režim</div><div class="setting-desc">Dark nebo dynamické barvy z obalu skladby.</div></div>
-                <button type="button" class="custom-select-btn settings-select-btn" id="setThemeModeTrigger"><span id="setThemeModeLabel">Color-Dynamic-Dark</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg></button>
-              </div>
               <div class="setting-row">
                 <div class="setting-info"><div class="setting-title">Hustota rozhraní</div><div class="setting-desc">Kompaktní režim zmenší mezery a zobrazí více skladeb najednou.</div></div>
                 <button type="button" class="custom-select-btn settings-select-btn" id="setUiDensityTrigger"><span id="setUiDensityLabel">Komfortní</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg></button>
               </div>
               <div class="setting-row">
-                <div class="setting-info"><div class="setting-title">Zobrazovat čas poslechu na kartách</div><div class="setting-desc">Štítek odposlouchaných minut (např. 11 min) na kartách a řádcích.</div></div>
-                <label class="switch"><input type="checkbox" id="setShowPlayTimeBadges" /><span class="switch-slider"></span></label>
+                <div class="setting-info">
+                  <div class="setting-title">Velikost karet (<span id="setPulseCardSizeLabel">Výchozí</span>)</div>
+                  <div class="setting-desc">Šířka obalů skladeb v mřížce knihovny (120–220 px).</div>
+                </div>
+                <div class="row-gap-sm">
+                  <input type="range" id="setPulseCardSize" min="120" max="220" step="5" value="160" style="max-width:118px;" />
+                  <button type="button" class="btn btn-secondary btn-xs" id="setPulseCardSizeReset">Výchozí</button>
+                </div>
               </div>
               <div class="setting-row">
-                <div class="setting-info"><div class="setting-title">Zobrazovat BPM v seznamu skladeb</div><div class="setting-desc">Volitelný štítek BPM vedle skladby v knihovně (výchozí vypnuto).</div></div>
-                <label class="switch"><input type="checkbox" id="setShowBpmBadges" /><span class="switch-slider"></span></label>
-              </div>
-            </div>
-
-            <div class="settings-group">
-              <div class="setting-section-title">Audio vizualizér &amp; Vlny</div>
-              <div class="setting-row" id="rowVisualizerMode">
-                <div class="setting-info"><div class="setting-title">Audio vizualizér</div><div class="setting-desc">Kde mají animace a vlny reagovat na hudbu.</div></div>
-                <button type="button" class="custom-select-btn settings-select-btn" id="setVisualizerModeTrigger"><span id="setVisualizerModeLabel">Pozadí webu</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg></button>
-              </div>
-              <div class="setting-row" id="rowVisualizerStyle">
-                <div class="setting-info"><div class="setting-title">Styl animace pozadí</div><div class="setting-desc">Vzhled vln na pozadí i ve Fullscreen Lyrics.</div></div>
-                <button type="button" class="custom-select-btn settings-select-btn" id="setVisualizerStyleTrigger"><span id="setVisualizerStyleLabel">Plynulé vlny</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg></button>
-              </div>
-              <div class="setting-row" id="rowVisualizerFps">
-                <div class="setting-info"><div class="setting-title">Framerate animací / vln</div><div class="setting-desc">15–120 FPS (nižší šetří GPU, 60–120 FPS max plynulost).</div></div>
-                <button type="button" class="custom-select-btn settings-select-btn" id="setVisualizerFpsTrigger"><span id="setVisualizerFpsLabel">30 FPS</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <div class="setting-info">
+                  <div class="setting-title">Kompaktní mřížka karet</div>
+                  <div class="setting-desc">Užší rozestupy a nižší řádky karet v knihovně.</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="setPulseCompactCards" /><span class="switch-slider"></span></label>
               </div>
             </div>
 
@@ -829,17 +757,46 @@
                 </div>
               </div>
             </div>
+
+            <details class="settings-advanced">
+              <summary>Pokročilé nastavení</summary>
+              <div class="settings-advanced-body">
+                <div class="settings-group">
+                  <div class="setting-section-title">Audio vizualizér &amp; Štítky karet</div>
+                  <div class="setting-row" id="rowVisualizerMode">
+                    <div class="setting-info"><div class="setting-title">Audio vizualizér</div><div class="setting-desc">Kde mají animace a vlny reagovat na hudbu.</div></div>
+                    <button type="button" class="custom-select-btn settings-select-btn" id="setVisualizerModeTrigger"><span id="setVisualizerModeLabel">Pozadí webu</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg></button>
+                  </div>
+                  <div class="setting-row" id="rowVisualizerStyle">
+                    <div class="setting-info"><div class="setting-title">Styl animace pozadí</div><div class="setting-desc">Vzhled vln na pozadí i ve Fullscreen Lyrics.</div></div>
+                    <button type="button" class="custom-select-btn settings-select-btn" id="setVisualizerStyleTrigger"><span id="setVisualizerStyleLabel">Plynulé vlny</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg></button>
+                  </div>
+                  <div class="setting-row" id="rowVisualizerFps">
+                    <div class="setting-info"><div class="setting-title">Framerate animací / vln</div><div class="setting-desc">15–120 FPS (nižší šetří GPU, 60–120 FPS max plynulost).</div></div>
+                    <button type="button" class="custom-select-btn settings-select-btn" id="setVisualizerFpsTrigger"><span id="setVisualizerFpsLabel">30 FPS</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg></button>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-info"><div class="setting-title">Zobrazovat čas poslechu na kartách</div><div class="setting-desc">Štítek odposlouchaných minut (např. 11 min) na kartách a řádcích.</div></div>
+                    <label class="switch"><input type="checkbox" id="setShowPlayTimeBadges" /><span class="switch-slider"></span></label>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-info"><div class="setting-title">Zobrazovat BPM v seznamu skladeb</div><div class="setting-desc">Volitelný štítek BPM vedle skladby v knihovně (na kartách je vidět po najetí myší).</div></div>
+                    <label class="switch"><input type="checkbox" id="setShowBpmBadges" /><span class="switch-slider"></span></label>
+                  </div>
+                </div>
+              </div>
+            </details>
           </div>
 
-          <!-- TAB 3: AUDIO & PLAYBACK -->
-          <div class="settings-pane" data-settings-pane="audio">
+          <!-- TAB 2: PŘEHRÁVÁNÍ -->
+          <div class="settings-pane" data-settings-pane="playback">
             <div class="settings-pane-head">
-              <h3>Zvuk &amp; Přehrávání</h3>
-              <p>Ekvalizér, normalizace hlasitosti, plynulá pauza, časovač vypnutí a ovládání přehrávače.</p>
+              <h3>Přehrávání</h3>
+              <p>Ekvalizér, normalizace hlasitosti, časovač vypnutí a chování přehrávače.</p>
             </div>
 
             <div class="settings-group">
-              <div class="setting-section-title">Zvukový engine &amp; EQ</div>
+              <div class="setting-section-title">Zvukový engine &amp; Hlasitost</div>
               <div class="setting-row">
                 <div class="setting-info">
                   <div class="setting-title">Zvukový profil (Ekvalizér)</div>
@@ -855,11 +812,12 @@
                 <label class="switch"><input type="checkbox" id="setLoudnessNormalize" /><span class="switch-slider"></span></label>
               </div>
               <div class="setting-row">
-                <div class="setting-info">
-                  <div class="setting-title">Plynulý náběh a utlumení při pauze</div>
-                  <div class="setting-desc">Krátký fade-in / fade-out (180 ms) místo ostrého zastavení zvuku.</div>
-                </div>
-                <label class="switch"><input type="checkbox" id="setSmoothFadePause" /><span class="switch-slider"></span></label>
+                <div class="setting-info"><div class="setting-title">Výchozí hlasitost (<span id="setDefaultVolLabel">40%</span>)</div><div class="setting-desc">Hlasitost přehrávače po načtení webu.</div></div>
+                <input type="range" id="setDefaultVolume" min="0" max="100" step="5" value="40" style="max-width: 118px;" />
+              </div>
+              <div class="setting-row">
+                <div class="setting-info"><div class="setting-title">Automaticky přehrát další skladbu</div><div class="setting-desc">Po dohrání písně plynule spustí další skladbu ve frontě.</div></div>
+                <label class="switch"><input type="checkbox" id="setAutoPlayNext" /><span class="switch-slider"></span></label>
               </div>
             </div>
 
@@ -884,101 +842,102 @@
               </div>
             </div>
 
-            <div class="settings-group">
-              <div class="setting-section-title">Ovládání &amp; Hlasitost</div>
-              <div class="setting-row">
-                <div class="setting-info"><div class="setting-title">Výchozí hlasitost (<span id="setDefaultVolLabel">40%</span>)</div><div class="setting-desc">Hlasitost přehrávače po načtení webu.</div></div>
-                <input type="range" id="setDefaultVolume" min="0" max="100" step="5" value="40" style="max-width: 118px;" />
+            <details class="settings-advanced">
+              <summary>Pokročilé nastavení</summary>
+              <div class="settings-advanced-body">
+                <div class="settings-group">
+                  <div class="setting-section-title">Ovládání &amp; Plynulost</div>
+                  <div class="setting-row">
+                    <div class="setting-info">
+                      <div class="setting-title">Plynulý náběh a utlumení při pauze</div>
+                      <div class="setting-desc">Krátký fade-in / fade-out (180 ms) místo ostrého zastavení zvuku.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="setSmoothFadePause" /><span class="switch-slider"></span></label>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-info"><div class="setting-title">Krok hlasitosti (kolečko / šipky)</div><div class="setting-desc">O kolik % se změní hlasitost jedním otočením kolečka nebo stiskem ↑/↓.</div></div>
+                    <button type="button" class="custom-select-btn settings-select-btn" id="setVolumeStepTrigger"><span id="setVolumeStepLabel">5 %</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg></button>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-info"><div class="setting-title">Posun šipkami ← / →</div><div class="setting-desc">Krok posunu v sekundách.</div></div>
+                    <button type="button" class="custom-select-btn settings-select-btn" id="setSkipSecondsTrigger"><span id="setSkipSecondsLabel">5 s</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg></button>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-info"><div class="setting-title">Dvojklik = rovnou přehrát</div><div class="setting-desc">Dvojklik na kartu nebo řádek skladbu hned spustí.</div></div>
+                    <label class="switch"><input type="checkbox" id="setDoubleClickToPlay" /><span class="switch-slider"></span></label>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-info"><div class="setting-title">Windows Media Controls</div><div class="setting-desc">Ovládání tlačítky na klávesnici a sluchátkách.</div></div>
+                    <label class="switch"><input type="checkbox" id="setMediaSession" /><span class="switch-slider"></span></label>
+                  </div>
+                </div>
+                <div class="settings-group">
+                  <div class="setting-section-title">Zapamatování mezi relacemi</div>
+                  <div class="setting-row"><div class="setting-info"><div class="setting-title">Poslední hlasitost</div></div><label class="switch"><input type="checkbox" id="setRememberVolume" /><span class="switch-slider"></span></label></div>
+                  <div class="setting-row"><div class="setting-info"><div class="setting-title">Pitch &amp; Reverb</div></div><label class="switch"><input type="checkbox" id="setRememberAudioFx" /><span class="switch-slider"></span></label></div>
+                  <div class="setting-row"><div class="setting-info"><div class="setting-title">Shuffle &amp; Repeat</div></div><label class="switch"><input type="checkbox" id="setRememberPlaybackModes" /><span class="switch-slider"></span></label></div>
+                  <div class="setting-row"><div class="setting-info"><div class="setting-title">Poslední písnička a čas</div></div><label class="switch"><input type="checkbox" id="setRememberPlaybackState" /><span class="switch-slider"></span></label></div>
+                </div>
               </div>
-              <div class="setting-row">
-                <div class="setting-info"><div class="setting-title">Krok hlasitosti (kolečko / šipky)</div><div class="setting-desc">O kolik % se změní hlasitost jedním otočením kolečka nebo stiskem ↑/↓.</div></div>
-                <button type="button" class="custom-select-btn settings-select-btn" id="setVolumeStepTrigger"><span id="setVolumeStepLabel">5 %</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg></button>
-              </div>
-              <div class="setting-row">
-                <div class="setting-info"><div class="setting-title">Posun šipkami ← / →</div><div class="setting-desc">Krok posunu v sekundách.</div></div>
-                <button type="button" class="custom-select-btn settings-select-btn" id="setSkipSecondsTrigger"><span id="setSkipSecondsLabel">5 s</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg></button>
-              </div>
-              <div class="setting-row">
-                <div class="setting-info"><div class="setting-title">Automaticky přehrát další skladbu</div><div class="setting-desc">Po dohrání písně plynule spustí další skladbu ve frontě.</div></div>
-                <label class="switch"><input type="checkbox" id="setAutoPlayNext" /><span class="switch-slider"></span></label>
-              </div>
-              <div class="setting-row">
-                <div class="setting-info"><div class="setting-title">Dvojklik = rovnou přehrát</div><div class="setting-desc">Dvojklik na kartu nebo řádek skladbu hned spustí.</div></div>
-                <label class="switch"><input type="checkbox" id="setDoubleClickToPlay" /><span class="switch-slider"></span></label>
-              </div>
-              <div class="setting-row">
-                <div class="setting-info"><div class="setting-title">Windows Media Controls</div><div class="setting-desc">Ovládání tlačítky na klávesnici a sluchátkách.</div></div>
-                <label class="switch"><input type="checkbox" id="setMediaSession" /><span class="switch-slider"></span></label>
-              </div>
-            </div>
+            </details>
           </div>
 
-          <!-- TAB 4: FULLSCREEN & LYRICS -->
-          <div class="settings-pane" data-settings-pane="fullscreen">
+          <!-- TAB 3: LYRICS -->
+          <div class="settings-pane" data-settings-pane="lyrics">
             <div class="settings-pane-head">
-              <h3>Fullscreen &amp; Lyrics</h3>
-              <p>Výchozí styl zobrazení, kartička Další ve frontě, velikost textu a chování překladu.</p>
+              <h3>Lyrics</h3>
+              <p>Velikost textu, překlad a výchozí chování Fullscreen režimu.</p>
             </div>
 
             <div class="settings-group">
-              <div class="setting-section-title">Fullscreen režim</div>
-              <div class="setting-row">
-                <div class="setting-info"><div class="setting-title">Výchozí styl Fullscreenu</div><div class="setting-desc">Použije se, pokud si nepamatuje poslední styl nebo při prvním otevření.</div></div>
-                <button type="button" class="custom-select-btn settings-select-btn" id="setFsDefaultStyleTrigger"><span id="setFsDefaultStyleLabel">Lyrics</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg></button>
-              </div>
-              <div class="setting-row">
-                <div class="setting-info"><div class="setting-title">Kartička „Další ve frontě“ (Up Next)</div><div class="setting-desc">Před koncem skladby zobrazí v rohu náhled další písničky s přeskočením na klik.</div></div>
-                <label class="switch"><input type="checkbox" id="setFsUpNextEnabled" /><span class="switch-slider"></span></label>
-              </div>
-              <div class="setting-row" id="rowFsUpNextLead">
-                <div class="setting-info"><div class="setting-title">Zobrazit „Další ve frontě“ před koncem</div><div class="setting-desc">Kolik sekund před koncem skladby má kartička vyjet.</div></div>
-                <button type="button" class="custom-select-btn settings-select-btn" id="setFsUpNextLeadTrigger"><span id="setFsUpNextLeadLabel">18 s</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg></button>
-              </div>
-              <div class="setting-row">
-                <div class="setting-info"><div class="setting-title">Udržet obrazovku zapnutou ve Fullscreenu</div><div class="setting-desc">Zabrání zhasnutí monitoru během sledování lyrics (Screen Wake Lock).</div></div>
-                <label class="switch"><input type="checkbox" id="setKeepScreenAwake" /><span class="switch-slider"></span></label>
-              </div>
-              <div class="setting-row">
-                <div class="setting-info"><div class="setting-title">Ztlumit ovládání při nečinnosti myši</div><div class="setting-desc">Po 4 s bez pohybu myši jemně potlačí spodní lištu ve Fullscreenu.</div></div>
-                <label class="switch"><input type="checkbox" id="setFsAutoHideControls" /><span class="switch-slider"></span></label>
-              </div>
-            </div>
-
-            <div class="settings-group">
-              <div class="setting-section-title">Lyrics &amp; Překlad</div>
+              <div class="setting-section-title">Text &amp; Překlad</div>
               <div class="setting-row">
                 <div class="setting-info"><div class="setting-title">Velikost písma lyrics</div><div class="setting-desc">V pravém panelu i ve Fullscreenu.</div></div>
                 <button type="button" class="custom-select-btn settings-select-btn" id="setLyricsFontSizeTrigger"><span id="setLyricsFontSizeLabel">Střední</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg></button>
               </div>
               <div class="setting-row"><div class="setting-info"><div class="setting-title">Automatické posouvání lyrics</div><div class="setting-desc">Plynule udržuje aktuálně zpívaný řádek uprostřed obrazovky.</div></div><label class="switch"><input type="checkbox" id="setAutoScrollLyrics" /><span class="switch-slider"></span></label></div>
-              <div class="setting-row"><div class="setting-info"><div class="setting-title">Zobrazovat časové značky u řádků</div><div class="setting-desc">Ukazuje čas [01:24] vpravo vedle řádků v panelu lyrics.</div></div><label class="switch"><input type="checkbox" id="setShowLyricTimestamps" /><span class="switch-slider"></span></label></div>
               <div class="setting-row">
                 <div class="setting-info"><div class="setting-title">Zobrazení po překladu</div><div class="setting-desc">Co se zobrazí po kliknutí na tlačítko Přeložit.</div></div>
                 <button type="button" class="custom-select-btn settings-select-btn" id="setDefaultTranslationModeTrigger"><span id="setDefaultTranslationModeLabel">Obojí</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg></button>
               </div>
+              <div class="setting-row">
+                <div class="setting-info"><div class="setting-title">Výchozí styl Fullscreenu</div><div class="setting-desc">Použije se, pokud si nepamatuje poslední styl nebo při prvním otevření.</div></div>
+                <button type="button" class="custom-select-btn settings-select-btn" id="setFsDefaultStyleTrigger"><span id="setFsDefaultStyleLabel">Lyrics</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg></button>
+              </div>
             </div>
+
+            <details class="settings-advanced">
+              <summary>Pokročilé nastavení</summary>
+              <div class="settings-advanced-body">
+                <div class="settings-group">
+                  <div class="setting-section-title">Fullscreen &amp; Zobrazení řádků</div>
+                  <div class="setting-row"><div class="setting-info"><div class="setting-title">Zobrazovat časové značky u řádků</div><div class="setting-desc">Ukazuje čas [01:24] vpravo vedle řádků v panelu lyrics.</div></div><label class="switch"><input type="checkbox" id="setShowLyricTimestamps" /><span class="switch-slider"></span></label></div>
+                  <div class="setting-row">
+                    <div class="setting-info"><div class="setting-title">Kartička „Další ve frontě“ (Up Next)</div><div class="setting-desc">Před koncem skladby zobrazí v rohu náhled další písničky s přeskočením na klik.</div></div>
+                    <label class="switch"><input type="checkbox" id="setFsUpNextEnabled" /><span class="switch-slider"></span></label>
+                  </div>
+                  <div class="setting-row" id="rowFsUpNextLead">
+                    <div class="setting-info"><div class="setting-title">Zobrazit „Další ve frontě“ před koncem</div><div class="setting-desc">Kolik sekund před koncem skladby má kartička vyjet.</div></div>
+                    <button type="button" class="custom-select-btn settings-select-btn" id="setFsUpNextLeadTrigger"><span id="setFsUpNextLeadLabel">18 s</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg></button>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-info"><div class="setting-title">Udržet obrazovku zapnutou ve Fullscreenu</div><div class="setting-desc">Zabrání zhasnutí monitoru během sledování lyrics (Screen Wake Lock).</div></div>
+                    <label class="switch"><input type="checkbox" id="setKeepScreenAwake" /><span class="switch-slider"></span></label>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-info"><div class="setting-title">Ztlumit ovládání při nečinnosti myši</div><div class="setting-desc">Po 4 s bez pohybu myši jemně potlačí spodní lištu ve Fullscreenu.</div></div>
+                    <label class="switch"><input type="checkbox" id="setFsAutoHideControls" /><span class="switch-slider"></span></label>
+                  </div>
+                </div>
+              </div>
+            </details>
           </div>
 
-          <!-- TAB 5: LIBRARY, MEMORY & DATA -->
+          <!-- TAB 4: KNIHOVNA -->
           <div class="settings-pane" data-settings-pane="library">
             <div class="settings-pane-head">
-              <h3>Knihovna &amp; Data</h3>
-              <p>Zapamatování relace, pravidla přidávání skladeb, hromadné BPM, údržba disku a záloha nastavení.</p>
-            </div>
-
-            <div class="settings-group">
-              <div class="setting-section-title">Zapamatování mezi relacemi</div>
-              <div class="setting-row"><div class="setting-info"><div class="setting-title">Poslední hlasitost</div></div><label class="switch"><input type="checkbox" id="setRememberVolume" /><span class="switch-slider"></span></label></div>
-              <div class="setting-row"><div class="setting-info"><div class="setting-title">Pitch &amp; Reverb</div></div><label class="switch"><input type="checkbox" id="setRememberAudioFx" /><span class="switch-slider"></span></label></div>
-              <div class="setting-row"><div class="setting-info"><div class="setting-title">Shuffle &amp; Repeat</div></div><label class="switch"><input type="checkbox" id="setRememberPlaybackModes" /><span class="switch-slider"></span></label></div>
-              <div class="setting-row"><div class="setting-info"><div class="setting-title">Poslední písnička a čas</div></div><label class="switch"><input type="checkbox" id="setRememberPlaybackState" /><span class="switch-slider"></span></label></div>
-            </div>
-
-            <div class="settings-group">
-              <div class="setting-section-title">Chování knihovny</div>
-              <div class="setting-row"><div class="setting-info"><div class="setting-title">Vkládat odkazy ze schránky</div><div class="setting-desc">Při přidání skladby/playlistu nabídne jedním kliknutím vložit URL ze schránky.</div></div><label class="switch"><input type="checkbox" id="setClipboardUrlPrompt" /><span class="switch-slider"></span></label></div>
-              <div class="setting-row"><div class="setting-info"><div class="setting-title">Kontrola duplikátů při přidání</div></div><label class="switch"><input type="checkbox" id="setCheckDuplicates" /><span class="switch-slider"></span></label></div>
-              <div class="setting-row"><div class="setting-info"><div class="setting-title">Potvrzení před smazáním</div></div><label class="switch"><input type="checkbox" id="setConfirmDelete" /><span class="switch-slider"></span></label></div>
+              <h3>Knihovna</h3>
+              <p>Hromadné BPM, údržba úložiště a pravidla přidávání skladeb.</p>
             </div>
 
             <div class="cover-grad-box" id="autoTagSettingsCard" style="margin-top:0;">
@@ -1021,6 +980,44 @@
               </div>
             </div>
 
+            <div class="settings-group">
+              <div class="setting-section-title">Chování knihovny</div>
+              <div class="setting-row"><div class="setting-info"><div class="setting-title">Kontrola duplikátů při přidání</div></div><label class="switch"><input type="checkbox" id="setCheckDuplicates" /><span class="switch-slider"></span></label></div>
+              <div class="setting-row"><div class="setting-info"><div class="setting-title">Potvrzení před smazáním</div></div><label class="switch"><input type="checkbox" id="setConfirmDelete" /><span class="switch-slider"></span></label></div>
+            </div>
+
+            <details class="settings-advanced">
+              <summary>Pokročilé nastavení</summary>
+              <div class="settings-advanced-body">
+                <div class="settings-group">
+                  <div class="setting-section-title">Import &amp; Přehled knihovny</div>
+                  <div class="setting-row"><div class="setting-info"><div class="setting-title">Vkládat odkazy ze schránky</div><div class="setting-desc">Při přidání skladby/playlistu nabídne jedním kliknutím vložit URL ze schránky.</div></div><label class="switch"><input type="checkbox" id="setClipboardUrlPrompt" /><span class="switch-slider"></span></label></div>
+                </div>
+                <div class="settings-stats-bar" id="settingsStatsBar"></div>
+              </div>
+            </details>
+          </div>
+
+          <!-- TAB 5: SYNCHRONIZACE -->
+          <div class="settings-pane" data-settings-pane="sync">
+            <div class="settings-pane-head">
+              <h3>Synchronizace</h3>
+              <p>Propojení PC ↔ Mobil, vzdálené ovládání Pulse Connect a záloha nastavení.</p>
+            </div>
+
+            <div class="cover-grad-box" style="margin-top:0;">
+              <div class="cover-grad-top">
+                <div>
+                  <div class="setting-title">Synchronizace PC ↔ Mobil (Sync v2)</div>
+                  <div class="setting-desc">Obousměrné sloučení skladeb, coverů, instrumentálů, playlistů, BPM i vlastních verzí lyrics.</div>
+                </div>
+              </div>
+              <div class="row-gap-sm" style="flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-xs" id="settingsOpenSyncBtn">Otevřít Sync PC ↔ Mobil</button>
+                <button type="button" class="btn btn-secondary btn-xs" id="settingsOpenConnectBtn">Pulse Connect</button>
+              </div>
+            </div>
+
             <div class="cover-grad-box" id="settingsBackupCard" style="margin-top:0;">
               <div class="cover-grad-top">
                 <div>
@@ -1036,36 +1033,145 @@
             </div>
           </div>
 
-          <!-- TAB 6: OVERVIEW & SHORTCUTS -->
-          <div class="settings-pane" data-settings-pane="about">
+          <!-- TAB 6: POKROČILÉ -->
+          <div class="settings-pane" data-settings-pane="advanced">
             <div class="settings-pane-head">
-              <h3>Přehled &amp; Klávesové zkratky</h3>
-              <p>Rychlý stav knihovny a seznam všech klávesových zkratek Pulse.</p>
+              <h3>Pokročilé</h3>
+              <p>Lightweight režim, ochrana výkonu a přehled klávesových zkratek.</p>
             </div>
 
-            <div class="settings-stats-bar" id="settingsStatsBar"></div>
+            <div class="lw-hero-card">
+              <div class="setting-row featured lw-master-row">
+                <div class="setting-info">
+                  <div class="setting-title row-gap-sm">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    <span>Lightweight režim (Alt+L)</span>
+                  </div>
+                  <div class="setting-desc">Hlavní přepínač úsporného režimu. Zvukové efekty (Pitch, Reverb, EQ, Normalizace) zůstávají vždy plně funkční.</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="setLightweightMode" /><span class="switch-slider"></span></label>
+              </div>
+
+              <div class="lw-presets-bar">
+                <span class="lw-presets-label">Rychlý profil:</span>
+                <div class="lw-preset-chips" id="lwPresetChips">
+                  <button type="button" class="lw-preset-chip" data-lw-preset="ultra">Ultra úspora (0 % GPU)</button>
+                  <button type="button" class="lw-preset-chip" data-lw-preset="balanced">Vyvážený LW</button>
+                  <button type="button" class="lw-preset-chip" data-lw-preset="visual">Lehký vizuál (15 FPS)</button>
+                </div>
+              </div>
+
+              <div class="lw-status-strip" id="lwStatusStrip"></div>
+            </div>
 
             <div class="settings-group">
-              <div class="setting-section-title">Klávesové zkratky</div>
-              <div class="shortcuts-grid" style="margin-top:4px;">
-                <span><kbd>Mezerník</kbd> Hrát / Pauza</span>
-                <span><kbd>←</kbd> / <kbd>→</kbd> Posun skladby</span>
-                <span><kbd>Shift+←/→</kbd> Posun ±15 s</span>
-                <span><kbd>↑</kbd> / <kbd>↓</kbd> Hlasitost (i kolečko myši)</span>
-                <span><kbd>N</kbd> / <kbd>P</kbd> Další / Předchozí</span>
-                <span><kbd>S</kbd> Shuffle</span>
-                <span><kbd>R</kbd> Repeat</span>
-                <span><kbd>M</kbd> Ztlumit</span>
-                <span><kbd>L</kbd> / <kbd>F</kbd> Fullscreen lyrics</span>
-                <span><kbd>1</kbd>–<kbd>4</kbd> Styl ve Fullscreenu</span>
-                <span><kbd>Q</kbd> Fronta přehrávání</span>
-                <span><kbd>K</kbd> Originál / Instrumentál</span>
-                <span><kbd>Alt+L</kbd> Lightweight režim</span>
-                <span><kbd>0</kbd> Reset Pitch &amp; Reverb</span>
-                <span><kbd>/</kbd> / <kbd>Ctrl+K</kbd> Hledat</span>
-                <span><kbd>Esc</kbd> Zavřít / vymazat filtr</span>
+              <div class="setting-section-title">Automatická ochrana výkonu</div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <div class="setting-title">Automatický Lightweight na pozadí</div>
+                  <div class="setting-desc">Při přepnutí na jinou kartu nebo minimalizaci prohlížeče pozastaví efekty a uvolní paměť.</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="setAutoBackgroundLw" /><span class="switch-slider"></span></label>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <div class="setting-title">Ochrana při sekání / pomalém PC</div>
+                  <div class="setting-desc">Co má Pulse udělat, když zjistí delší propad FPS při animacích.</div>
+                </div>
+                <button type="button" class="custom-select-btn settings-select-btn" id="setLwAutoOnLagTrigger"><span id="setLwAutoOnLagLabel">Zpomalit vlny</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg></button>
               </div>
             </div>
+
+            <details class="settings-advanced">
+              <summary>Detailní kontrola Lightweight režimu</summary>
+              <div class="settings-advanced-body">
+                <div class="settings-group" id="lwGranularCard">
+                  <div class="setting-row" id="rowLwKeepCovers">
+                    <div class="setting-info">
+                      <div class="setting-title">Ponechat statické covery</div>
+                      <div class="setting-desc">Zobrazí obaly alb bez animací, záře a efektů (minimální zátěž CPU).</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="setLwKeepCovers" /><span class="switch-slider"></span></label>
+                  </div>
+                  <div class="setting-row" id="rowLwStaticColors">
+                    <div class="setting-info">
+                      <div class="setting-title">Ponechat statické barvy z coveru</div>
+                      <div class="setting-desc">Při změně skladby 1× vytáhne barvy z obalu a nastaví akcent — nulová zátěž při přehrávání.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="setLwStaticColors" /><span class="switch-slider"></span></label>
+                  </div>
+                  <div class="setting-row" id="rowLwVisualizer">
+                    <div class="setting-info">
+                      <div class="setting-title">Vizualizér v Lightweight režimu</div>
+                      <div class="setting-desc">Úplně vypnout, nebo jednoduchý plochý EQ omezený na 15 FPS.</div>
+                    </div>
+                    <button type="button" class="custom-select-btn settings-select-btn" id="setLwVisualizerTrigger"><span id="setLwVisualizerLabel">Úplně vypnout</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg></button>
+                  </div>
+                  <div class="setting-row" id="rowLwTextOnlyFs">
+                    <div class="setting-info">
+                      <div class="setting-title">Text-only Fullscreen (AMOLED #000)</div>
+                      <div class="setting-desc">Čistě černé pozadí ve Fullscreenu jen s textem písně a minimálním seekbarem (nulový canvas/blur).</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="setLwTextOnlyFs" /><span class="switch-slider"></span></label>
+                  </div>
+                  <div class="setting-row" id="rowLwKeepAnimations">
+                    <div class="setting-info">
+                      <div class="setting-title">Ponechat jemné UI přechody</div>
+                      <div class="setting-desc">Nechá ultralehké GPU přechody tlačítek a oken, zatímco těžké stíny, blur a vlny zůstanou vypnuté.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="setLwKeepAnimations" /><span class="switch-slider"></span></label>
+                  </div>
+                  <div class="setting-row" id="rowLwKeepFsBlur">
+                    <div class="setting-info">
+                      <div class="setting-title">Ponechat statické rozmazané pozadí ve Fullscreenu</div>
+                      <div class="setting-desc">Využije jen 1 statickou vrstvu obalu bez animovaných vln a bez přepočítávání za běhu.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="setLwKeepFsBlur" /><span class="switch-slider"></span></label>
+                  </div>
+                  <div class="setting-row" id="rowLwCompactList">
+                    <div class="setting-info">
+                      <div class="setting-title">Ultra-kompaktní seznam v Lightweight režimu</div>
+                      <div class="setting-desc">Zmenší výšku řádků a karet v knihovně pro bleskové scrollování u velkých knihoven.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="setLwCompactList" /><span class="switch-slider"></span></label>
+                  </div>
+                  <div class="setting-row" id="rowLwLyricInterval">
+                    <div class="setting-info">
+                      <div class="setting-title">Frekvence kontroly lyrics v LW</div>
+                      <div class="setting-desc">Delší interval znamená méně probuzení CPU za sekundu během přehrávání.</div>
+                    </div>
+                    <button type="button" class="custom-select-btn settings-select-btn" id="setLwLyricIntervalTrigger"><span id="setLwLyricIntervalLabel">Vyvážená (250 ms)</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg></button>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <details class="settings-advanced">
+              <summary>Klávesové zkratky</summary>
+              <div class="settings-advanced-body">
+                <div class="settings-group">
+                  <div class="shortcuts-grid" style="margin-top:4px;">
+                    <span><kbd>Mezerník</kbd> Hrát / Pauza</span>
+                    <span><kbd>←</kbd> / <kbd>→</kbd> Posun skladby</span>
+                    <span><kbd>Shift+←/→</kbd> Posun ±15 s</span>
+                    <span><kbd>↑</kbd> / <kbd>↓</kbd> Hlasitost (i kolečko myši)</span>
+                    <span><kbd>N</kbd> / <kbd>P</kbd> Další / Předchozí</span>
+                    <span><kbd>S</kbd> Shuffle</span>
+                    <span><kbd>R</kbd> Repeat</span>
+                    <span><kbd>M</kbd> Ztlumit</span>
+                    <span><kbd>L</kbd> / <kbd>F</kbd> Fullscreen lyrics</span>
+                    <span><kbd>Alt+F</kbd> Režim soustředění</span>
+                    <span><kbd>1</kbd>–<kbd>4</kbd> Styl ve Fullscreenu</span>
+                    <span><kbd>Q</kbd> Fronta přehrávání</span>
+                    <span><kbd>K</kbd> Originál / Instrumentál</span>
+                    <span><kbd>Alt+L</kbd> Lightweight režim</span>
+                    <span><kbd>0</kbd> Reset Pitch &amp; Reverb</span>
+                    <span><kbd>/</kbd> / <kbd>Ctrl+K</kbd> Hledat</span>
+                    <span><kbd>Esc</kbd> Zavřít / vymazat filtr</span>
+                  </div>
+                </div>
+              </div>
+            </details>
           </div>
         </div>
       </div>
@@ -1510,6 +1616,89 @@
   </div>
   <div class="custom-select-menu" id="customSelectMenu"></div>
   <div class="context-menu" id="contextMenu"></div>
+  <div class="ctx-menu pulse-popover" id="lyricsMoreMenu" role="menu" aria-label="Další akce s lyrics">
+    <button type="button" class="ctx-item" id="syncLyricsBtn" style="display:none;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>Synchronizovat lyrics</span>
+    </button>
+    <button type="button" class="ctx-item" id="copyLyricsBtn" style="display:none;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <span>Kopírovat text</span>
+    </button>
+    <button type="button" class="ctx-item" id="openLyricCardBtn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 9h6"/><path d="M7 13h10"/><path d="M7 17h4"/></svg>
+      <span>Karta s citátem (PNG)</span>
+    </button>
+    <button type="button" class="ctx-item" id="detailBpmTesterBtn" style="display:none;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+      <span>BPM Tester</span>
+    </button>
+    <button type="button" class="ctx-item" id="editLyricVersion" hidden>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>Upravit vlastní verzi</span>
+    </button>
+  </div>
+  <div class="ctx-menu pulse-popover" id="playlistAddMenu" role="menu" aria-label="Přidat playlist">
+    <button type="button" class="ctx-item" id="newPlaylistBtn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span>Nový playlist</span>
+    </button>
+    <button type="button" class="ctx-item" id="newSmartPlaylistBtn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span>Chytrý BPM playlist</span>
+    </button>
+    <button type="button" class="ctx-item" id="importPlaylistBtn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Importovat playlist z URL</span>
+    </button>
+  </div>
+  <div class="ctx-menu pulse-popover" id="sidebarToolsMenu" role="menu" aria-label="Nástroje">
+    <button type="button" class="ctx-item" id="openHomeOverviewNav">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v11h-7v-7h-4v7H3z"/></svg>
+      <span>Přehled knihovny</span>
+    </button>
+    <button type="button" class="ctx-item" id="openTournamentNav">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      <span>Turnaj písniček</span>
+    </button>
+    <button type="button" class="ctx-item" id="openQuizNav">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>Hudební kvíz</span>
+    </button>
+    <button type="button" class="ctx-item" id="openDoctorNav">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>
+      <span>Library Doctor (Kontrola)</span>
+    </button>
+    <button type="button" class="ctx-item" id="openBulkEditNav">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>Hromadná úprava</span>
+    </button>
+    <div class="ctx-sep"></div>
+    <button type="button" class="ctx-item" id="openSyncNav">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      <span>Sync PC ↔ Mobil</span>
+      <span class="sync-dot-pill" id="sidebarSyncDot">OFF</span>
+    </button>
+  </div>
+  <div class="pulse-popover adv-filters-popover" id="advFiltersPopover" role="dialog" aria-label="Pokročilé filtry knihovny">
+    <div class="adv-filter-section-title">Vlastnosti skladby</div>
+    <div class="adv-filter-chips">
+      <button type="button" class="adv-filter-chip" data-adv-filter="hasLyrics">S lyrics</button>
+      <button type="button" class="adv-filter-chip" data-adv-filter="noLyrics">Bez lyrics</button>
+      <button type="button" class="adv-filter-chip" data-adv-filter="instrumental">S instrumentálem</button>
+      <button type="button" class="adv-filter-chip" data-adv-filter="customTranslation">S vlastním překladem</button>
+      <button type="button" class="adv-filter-chip" data-adv-filter="noCover">Bez obalu</button>
+    </div>
+    <div class="adv-filter-section-title">Rozsah BPM</div>
+    <div class="adv-bpm-row">
+      <label><span>Od</span><input type="number" id="filterBpmMin" min="30" max="300" step="1" placeholder="60" /></label>
+      <span class="adv-bpm-dash">—</span>
+      <label><span>Do</span><input type="number" id="filterBpmMax" min="30" max="300" step="1" placeholder="180" /></label>
+    </div>
+    <div class="adv-filter-footer">
+      <button type="button" class="btn btn-secondary btn-xs" id="advFiltersResetBtn">Vymazat filtry</button>
+    </div>
+  </div>
   <div class="toast" id="toast"></div>
   <audio id="audioEl" preload="metadata"></audio>
   <script src="script.js"></script>

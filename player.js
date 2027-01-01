@@ -102,6 +102,9 @@ function getQueueSongs(plId = state.playQueuePlaylistId, filter = state.playQueu
     list = list.filter((s) => getSongStat(s.id).lastPlayedAt > 0);
     list.sort((a, b) => getSongStat(b.id).lastPlayedAt - getSongStat(a.id).lastPlayedAt);
   }
+  if (typeof hasActiveAdvFilters === "function" && hasActiveAdvFilters()) {
+    list = list.filter(matchesAdvFilters);
+  }
   return list;
 }
 
@@ -109,7 +112,10 @@ function getPlayableQueue() {
   return getQueueSongs(state.playQueuePlaylistId, state.playQueueFilter || "all").filter((s) => s.audioFile);
 }
 
-const getShuffleQueueKey = () => `${state.playQueuePlaylistId || "__all__"}::${state.playQueueFilter || "all"}`;
+const getShuffleQueueKey = () => {
+  const adv = typeof getAdvFilterSignature === "function" ? getAdvFilterSignature() : "";
+  return `${state.playQueuePlaylistId || "__all__"}::${state.playQueueFilter || "all"}${adv ? `::${adv}` : ""}`;
+};
 
 function persistShuffleState() {
   try {

@@ -55,7 +55,8 @@ function getUpcomingQueueSongs(limit = 25) {
 function renderQueueDrawer() {
   const pl = state.playQueuePlaylistId ? state.playlists.find((p) => p.id === state.playQueuePlaylistId) : null;
   const filterName = QUEUE_FILTER_LABELS[state.playQueueFilter] || null;
-  const srcName = [pl ? pl.name : "Všechny písničky", filterName].filter(Boolean).join(" • ");
+  const advLabel = typeof getAdvFilterLabel === "function" ? getAdvFilterLabel() : "";
+  const srcName = [pl ? pl.name : "Všechny písničky", filterName, advLabel || null].filter(Boolean).join(" • ");
   const modeBits = [srcName, state.shuffle ? "Shuffle" : null, state.repeatMode === "one" ? "Opakovat 1" : state.repeatMode === "all" ? "Opakovat vše" : null].filter(Boolean);
   $("queueSourceLabel").textContent = modeBits.join(" • ");
 

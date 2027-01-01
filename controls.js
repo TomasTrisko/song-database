@@ -147,7 +147,157 @@ on("fsGradCloseBtn", "click", closeFsGradPopover);
 
 on("toggleLeftSidebarBtn", "click", () => { state.settings.leftCollapsed = !state.settings.leftCollapsed; applyPanelStates(); saveSettings(true); });
 on("toggleRightPaneBtn", "click", () => { state.settings.rightCollapsed = !state.settings.rightCollapsed; applyPanelStates(); if (!state.settings.rightCollapsed && !audioEl.paused) startLyricLoop(); saveSettings(true); });
-["settingsBtn", "lwPill"].forEach((id) => on(id, "click", () => { renderSettingsStats(); syncSettingsControls(); renderCoverGradientPicker(); updateAutoTagCoverageBadge(); pollAutoTagStatus(true); refreshStorageInfo(); $("settingsModal").classList.add("open"); }));
+["settingsBtn", "lwPill", "openSettingsNav"].forEach((id) => on(id, "click", () => { renderSettingsStats(); syncSettingsControls(); renderCoverGradientPicker(); updateAutoTagCoverageBadge(); pollAutoTagStatus(true); refreshStorageInfo(); $("settingsModal").classList.add("open"); requestAnimationFrame(() => window.SlidingPill?.update($("settingsNav"), true)); }));
+on("settingsOpenSyncBtn", "click", () => { $("settingsModal").classList.remove("open"); openSyncModal(); });
+on("settingsOpenConnectBtn", "click", () => { $("settingsModal").classList.remove("open"); if (typeof PulseConnect !== "undefined") PulseConnect.open(); });
+on("setPulseCardSize", "input", (e) => {
+  if (typeof PulseHome === "undefined" || !PulseHome.config) return;
+  const val = Math.max(120, Math.min(220, Number(e.target.value) || 160));
+  PulseHome.config.size = val;
+  PulseHome.config.customSize = true;
+  if ($("setPulseCardSizeLabel")) $("setPulseCardSizeLabel").textContent = `${val} px`;
+  PulseHome.apply();
+});
+on("setPulseCardSizeReset", "click", () => {
+  if (typeof PulseHome === "undefined" || !PulseHome.config) return;
+  PulseHome.config.size = 160;
+  PulseHome.config.customSize = false;
+  if ($("setPulseCardSize")) $("setPulseCardSize").value = "160";
+  if ($("setPulseCardSizeLabel")) $("setPulseCardSizeLabel").textContent = "Výchozí";
+  PulseHome.apply();
+});
+on("setPulseCompactCards", "change", (e) => {
+  if (typeof PulseHome === "undefined" || !PulseHome.config) return;
+  PulseHome.config.compact = Boolean(e.target.checked);
+  PulseHome.apply();
+});
+on("focusModeBtn", "click", () => toggleFocusMode());
+on("exitFocusModeBtn", "click", () => toggleFocusMode(false));
+
+function closeAllPopovers(exceptId = null) {
+  const defs = [
+    ["lyricsMoreMenu", "lyricsMoreBtn"],
+    ["playlistAddMenu", "playlistAddMenuBtn"],
+    ["sidebarToolsMenu", "openToolsNav"],
+    ["advFiltersPopover", "advFiltersBtn"],
+  ];
+  for (const [mId, tId] of defs) {
+    if (mId === exceptId) continue;
+    $(mId)?.classList.remove("open");
+    $(tId)?.setAttribute("aria-expanded", "false");
+    $(tId)?.classList.remove("popover-open");
+  }
+}
+
+function togglePopover(triggerEl, menuEl, align = "left", sideRight = false) {
+  if (!triggerEl || !menuEl) return;
+  const willOpen = !menuEl.classList.contains("open");
+  closeAllPopovers(willOpen ? menuEl.id : null);
+  if (!willOpen) return;
+  menuEl.classList.add("open");
+  triggerEl.setAttribute("aria-expanded", "true");
+  triggerEl.classList.add("popover-open");
+  const tr = triggerEl.getBoundingClientRect();
+  const mr = menuEl.getBoundingClientRect();
+  let left = sideRight ? tr.right + 8 : (align === "right" ? tr.right - mr.width : tr.left);
+  let top = sideRight ? Math.min(tr.top, window.innerHeight - mr.height - 10) : tr.bottom + 6;
+  if (!sideRight && top + mr.height > window.innerHeight - 10) top = tr.top - mr.height - 6;
+  if (left + mr.width > window.innerWidth - 10) left = window.innerWidth - mr.width - 10;
+  menuEl.style.left = `${Math.max(8, left)}px`;
+  menuEl.style.top = `${Math.max(8, top)}px`;
+}
+
+on("lyricsMoreBtn", "click", (e) => { e.stopPropagation(); togglePopover($("lyricsMoreBtn"), $("lyricsMoreMenu"), "right"); });
+on("lyricsMoreMenu", "click", (e) => { if (e.target.closest("button")) setTimeout(() => closeAllPopovers(), 0); });
+on("playlistAddMenuBtn", "click", (e) => { e.stopPropagation(); togglePopover($("playlistAddMenuBtn"), $("playlistAddMenu"), "right"); });
+on("playlistAddMenu", "click", (e) => { if (e.target.closest("button")) setTimeout(() => closeAllPopovers(), 0); });
+on("openToolsNav", "click", (e) => { e.stopPropagation(); togglePopover($("openToolsNav"), $("sidebarToolsMenu"), "left", true); });
+on("sidebarToolsMenu", "click", (e) => { if (e.target.closest("button")) setTimeout(() => closeAllPopovers(), 0); });
+on("openHomeOverviewNav", "click", () => { if (typeof PulseHome !== "undefined") PulseHome.openHome?.(); });
+on("openDoctorNav", "click", () => { if (typeof pulseDoctor === "function") pulseDoctor(); });
+on("openBulkEditNav", "click", () => { if (typeof Discovery !== "undefined") Discovery.bulk(); });
+on("openConnectNav", "click", () => { if (typeof PulseConnect !== "undefined") PulseConnect.open(); });
+
+function syncAdvFilterUI() {
+  const f = state.advFilters || {};
+  const count = countActiveAdvFilters();
+  const btn = $("advFiltersBtn"), badge = $("advFilterCount"), clr = $("advFiltersClearBtn");
+  if (btn) btn.classList.toggle("active", count > 0);
+  if (badge) { badge.style.display = count > 0 ? "inline-flex" : "none"; badge.textContent = String(count); }
+  if (clr) clr.style.display = count > 0 ? "inline-flex" : "none";
+  $("advFiltersPopover")?.querySelectorAll("[data-adv-filter]").forEach((ch) => {
+    const active = Boolean(f[ch.dataset.advFilter]);
+    ch.classList.toggle("active", active);
+    ch.setAttribute("aria-pressed", String(active));
+  });
+  const minEl = $("filterBpmMin"), maxEl = $("filterBpmMax");
+  if (minEl && document.activeElement !== minEl) minEl.value = f.bpmMin ? String(f.bpmMin) : "";
+  if (maxEl && document.activeElement !== maxEl) maxEl.value = f.bpmMax ? String(f.bpmMax) : "";
+}
+
+function applyAdvFilterChange() {
+  state.playQueuePlaylistId = state.activePlaylistId;
+  state.playQueueFilter = state.searchFilter || "all";
+  state.shufflePreview = [];
+  syncAdvFilterUI();
+  renderLibrary();
+  renderPlayer();
+  if (state.queueDrawerOpen) renderQueueDrawer();
+}
+
+function resetAdvFilters() {
+  state.advFilters = { hasLyrics: false, noLyrics: false, instrumental: false, customTranslation: false, noCover: false, bpmMin: null, bpmMax: null };
+  applyAdvFilterChange();
+}
+
+on("advFiltersBtn", "click", (e) => { e.stopPropagation(); syncAdvFilterUI(); togglePopover($("advFiltersBtn"), $("advFiltersPopover"), "left"); });
+on("advFiltersClearBtn", "click", (e) => { e.stopPropagation(); resetAdvFilters(); });
+on("advFiltersResetBtn", "click", () => { resetAdvFilters(); closeAllPopovers(); });
+on("advFiltersPopover", "click", (e) => {
+  const ch = e.target.closest("[data-adv-filter]");
+  if (!ch) return;
+  const k = ch.dataset.advFilter;
+  const next = !state.advFilters[k];
+  state.advFilters[k] = next;
+  if (next && k === "hasLyrics") state.advFilters.noLyrics = false;
+  if (next && k === "noLyrics") state.advFilters.hasLyrics = false;
+  applyAdvFilterChange();
+});
+let bpmFilterTimer = null;
+["filterBpmMin", "filterBpmMax"].forEach((id) => on(id, "input", () => {
+  clearTimeout(bpmFilterTimer);
+  bpmFilterTimer = setTimeout(() => {
+    const minV = Number($("filterBpmMin")?.value || 0);
+    const maxV = Number($("filterBpmMax")?.value || 0);
+    state.advFilters.bpmMin = Number.isFinite(minV) && minV > 0 ? Math.round(minV) : null;
+    state.advFilters.bpmMax = Number.isFinite(maxV) && maxV > 0 ? Math.round(maxV) : null;
+    applyAdvFilterChange();
+  }, 160);
+}));
+
+on("addSourcePicker", "click", (e) => {
+  const btn = e.target.closest("[data-add-source]");
+  if (!btn) return;
+  const src = btn.dataset.addSource;
+  if (src === "playlist") {
+    closeSongModal();
+    $("playlistImportModal").classList.add("open");
+    refreshClipboardUrlPill("pasteClipboardPlBtn", "plImportUrlInput");
+    pollPlaylistImport(true);
+    setTimeout(() => $("plImportUrlInput")?.focus(), 60);
+    return;
+  }
+  setAddModalStep(src);
+});
+on("addSourceBackBtn", "click", () => setAddModalStep("picker"));
+on("addSourceManualToggleBtn", "click", () => {
+  const details = $("songDetailsFields");
+  if (!details) return;
+  const show = details.style.display === "none";
+  details.style.display = show ? "flex" : "none";
+  if ($("saveSongBtn")) $("saveSongBtn").style.display = show ? "inline-flex" : "none";
+  $("addSourceManualToggleBtn").textContent = show ? "Skrýt pole" : "Zobrazit všechna pole";
+});
 on("cleanupStorageBtn", "click", runStorageCleanup);
 on("refreshStorageBtn", "click", refreshStorageInfo);
 ["closeSettingsBtn", "doneSettingsBtn"].forEach((id) => on(id, "click", () => { closeCustomSelectMenu(); $("settingsModal").classList.remove("open"); }));
@@ -283,6 +433,7 @@ on("libraryFilterChips", "click", (e) => {
   libraryFilterFrame = requestAnimationFrame(() => {
     libraryFilterFrame = requestAnimationFrame(() => {
       libraryFilterFrame = 0;
+      renderSidebar();
       renderLibrary();
     });
   });
@@ -300,7 +451,24 @@ on("shuffleAllBtn", "click", () => {
   playAdjacent(1);
 });
 
-on("allSongsNav", "click", () => selectPlaylist(null));
+on("allSongsNav", "click", () => {
+  state.searchFilter = "all";
+  state.playQueueFilter = "all";
+  state.shufflePreview = [];
+  selectPlaylist(null);
+});
+on("recentNav", "click", () => {
+  setArtistView(false);
+  state.activePlaylistId = null;
+  state.searchFilter = "recent";
+  state.playQueuePlaylistId = null;
+  state.playQueueFilter = "recent";
+  state.shufflePreview = [];
+  renderSidebar();
+  renderLibrary();
+  renderPlayer();
+  saveUiSession();
+});
 on("newPlaylistBtn", "click", () => openPlaylistModal(null));
 on("importPlaylistBtn", "click", () => { $("playlistImportModal").classList.add("open"); refreshClipboardUrlPill("pasteClipboardPlBtn", "plImportUrlInput"); pollPlaylistImport(true); setTimeout(() => $("plImportUrlInput").focus(), 60); });
 on("pasteClipboardSongBtn", "click", () => { const b = $("pasteClipboardSongBtn"), u = b?.dataset?.clipUrl || ""; if (!u) return; $("importUrlInput").value = u; b.style.display = "none"; $("importUrlInput").focus(); });
@@ -355,6 +523,10 @@ on("songsContainer", "click", (e) => {
   if (ab) {
     e.stopPropagation(); const { action, id } = ab.dataset;
     if (action === "play") togglePlaySong(id);
+    if (action === "more") {
+      const r = ab.getBoundingClientRect();
+      openSongContextMenu(id, r.right, r.bottom + 4);
+    }
     if (action === "add-to-pl") openAddToPlaylistModal(id);
     if (action === "remove-from-pl" && state.activePlaylistId) { toggleSongInPlaylist(state.activePlaylistId, id, false); showToast("Odebráno z playlistu"); }
     if (action === "edit") openEditModal(id);
@@ -362,6 +534,13 @@ on("songsContainer", "click", (e) => {
     return;
   }
   const item = e.target.closest("[data-id]"); if (item) selectSong(item.dataset.id, true);
+});
+on("songsContainer", "keydown", (e) => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const card = e.target.closest?.(".song-card[data-id]");
+  if (!card || e.target !== card) return;
+  e.preventDefault();
+  selectSong(card.dataset.id, true);
 });
 on("songsContainer", "dblclick", (e) => { if (state.settings.doubleClickToPlay && !e.target.closest("[data-action]")) { const it = e.target.closest("[data-id]"); if (it) togglePlaySong(it.dataset.id); } });
 
@@ -607,15 +786,22 @@ on("queueUpNextList", "drop", (e) => {
 
 // Context menu & Drag-and-drop
 const closeContextMenu = () => { $("contextMenu").classList.remove("open"); state.contextSongId = null; };
-on("songsContainer", "contextmenu", (e) => {
-  const it = e.target.closest("[data-id]"); if (!it) return; e.preventDefault(); closeCustomSelectMenu();
-  state.contextSongId = it.dataset.id; const sObj = getSong(it.dataset.id); const menu = $("contextMenu");
+function openSongContextMenu(songId, x, y) {
+  closeCustomSelectMenu();
+  closeAllPopovers();
+  state.contextSongId = songId;
+  const sObj = getSong(songId);
+  const menu = $("contextMenu");
   const activePl = state.activePlaylistId ? state.playlists.find((p) => p.id === state.activePlaylistId) : null;
   menu.innerHTML = `<button class="ctx-item" data-ctx="play">${ICON.play(14)}<span>Přehrát</span></button><button class="ctx-item" data-ctx="upnext">${ICON.next(14)}<span>Přehrát jako další</span></button>${sObj?.audioFile ? `<button class="ctx-item" data-ctx="bpm-tester"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg><span>BPM Tester</span></button><button class="ctx-item" data-ctx="instrumental"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg><span>${sObj.instrumentalFile ? "Instrumentál / Karaoke (nahradit)..." : "Instrumentál / Karaoke..."}</span></button><button class="ctx-item" data-ctx="download"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Stáhnout soubor (s coverem a lyrics)</span></button>` : ""}<button class="ctx-item" data-ctx="add-to-pl">${ICON.plus(14)}<span>Přidat do playlistu</span></button>${activePl && !activePl.smart ? `<button class="ctx-item danger" data-ctx="remove-from-pl">${ICON.close(14)}<span>Odebrat z playlistu</span></button>` : ""}<div class="ctx-sep"></div><button class="ctx-item" data-ctx="find-lyrics">${ICON.search(14)}<span>Najít lyrics</span></button><button class="ctx-item" data-ctx="edit">${ICON.edit(14)}<span>Upravit</span></button><button class="ctx-item danger" data-ctx="delete">${ICON.trash(14)}<span>Smazat z databáze</span></button>`;
-  menu.insertAdjacentHTML("afterbegin", '<button class="ctx-item" data-ctx="pin">'+(Discovery.pinned(it.dataset.id)?'Odepnout':'Připnout')+'</button><button class="ctx-item" data-ctx="radio">Pulse Radio</button><button class="ctx-item" data-ctx="bulk">Hromadná úprava</button>');
+  menu.insertAdjacentHTML("afterbegin", '<button class="ctx-item" data-ctx="pin">'+(Discovery.pinned(songId)?'Odepnout':'Připnout')+'</button><button class="ctx-item" data-ctx="radio">Pulse Radio</button><button class="ctx-item" data-ctx="bulk">Hromadná úprava</button>');
   menu.classList.add("open"); const r = menu.getBoundingClientRect();
-  menu.style.left = `${Math.max(8, Math.min(e.clientX, window.innerWidth - r.width - 10))}px`;
-  menu.style.top = `${Math.max(8, Math.min(e.clientY, window.innerHeight - r.height - 10))}px`;
+  menu.style.left = `${Math.max(8, Math.min(x, window.innerWidth - r.width - 10))}px`;
+  menu.style.top = `${Math.max(8, Math.min(y, window.innerHeight - r.height - 10))}px`;
+}
+on("songsContainer", "contextmenu", (e) => {
+  const it = e.target.closest("[data-id]"); if (!it) return; e.preventDefault();
+  openSongContextMenu(it.dataset.id, e.clientX, e.clientY);
 });
 on("contextMenu", "click", (e) => {
   const b = e.target.closest("[data-ctx]"); if (!b || !state.contextSongId) return;
@@ -634,7 +820,12 @@ on("contextMenu", "click", (e) => {
   if (act === "edit") openEditModal(id);
   if (act === "delete") openDeleteModal(id);
 });
-document.addEventListener("click", (e) => { if (!e.target.closest("#contextMenu")) closeContextMenu(); if (!e.target.closest("#customSelectMenu") && !e.target.closest(".custom-select-btn")) closeCustomSelectMenu(); if (!e.target.closest("#fsGradPopover") && !e.target.closest("#fsColorsBtn")) closeFsGradPopover(); });
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#contextMenu") && !e.target.closest(".card-more-btn")) closeContextMenu();
+  if (!e.target.closest("#customSelectMenu") && !e.target.closest(".custom-select-btn")) closeCustomSelectMenu();
+  if (!e.target.closest("#fsGradPopover") && !e.target.closest("#fsColorsBtn")) closeFsGradPopover();
+  if (!e.target.closest(".pulse-popover") && !e.target.closest("#lyricsMoreBtn") && !e.target.closest("#playlistAddMenuBtn") && !e.target.closest("#openToolsNav") && !e.target.closest("#advFiltersBtn")) closeAllPopovers();
+});
 window.addEventListener("scroll", (e) => {
   const t = e.target;
   if (t && (t.id === "detailLyrics" || t.id === "fsLyricsScroll" || t.id === "fsLyricsContent" || t.id === "customSelectMenu" || $("customSelectMenu")?.contains(t))) return;
@@ -761,6 +952,7 @@ function observeUiSessionTargets() {
 document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("searchInput").focus(); $("searchInput").select(); return; }
   if (e.altKey && e.key.toLowerCase() === "l") { e.preventDefault(); state.settings.lightweightMode = !state.settings.lightweightMode; applyLightweightMode(); saveSettings(true); showToast(state.settings.lightweightMode ? "Lightweight režim zapnut" : "Lightweight režim vypnut"); return; }
+  if (e.altKey && e.key.toLowerCase() === "f") { e.preventDefault(); toggleFocusMode(); return; }
   const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName);
   if (state.syncMode && !typing) {
     if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); stampNextSyncLine(); return; }
@@ -799,12 +991,17 @@ document.addEventListener("keydown", (e) => {
       $("searchInput").blur();
       return;
     }
-    closeContextMenu(); closeCustomSelectMenu();
+    closeContextMenu(); closeCustomSelectMenu(); closeAllPopovers();
     if ($("bpmTesterModal")?.classList.contains("open")) { window.pulseFun?.closeBpmTester(); return; }
     if ($("fsGradPopover")?.classList.contains("open")) { closeFsGradPopover(); return; }
     if (state.fsLyricsOpen) { closeFsLyrics(); return; }
     if (state.queueDrawerOpen) { toggleQueueDrawer(false); return; }
-    ["statsModal", "patchNotesModal", "playlistImportModal", "playlistModal", "addToPlaylistModal", "settingsModal", "smartPlaylistModal", "syncModal"].forEach((id) => $(id).classList.remove("open"));
+    const anyModalOpen = ["statsModal", "patchNotesModal", "playlistImportModal", "playlistModal", "addToPlaylistModal", "settingsModal", "smartPlaylistModal", "syncModal"].some((id) => $(id)?.classList.contains("open"));
+    if (anyModalOpen) {
+      ["statsModal", "patchNotesModal", "playlistImportModal", "playlistModal", "addToPlaylistModal", "settingsModal", "smartPlaylistModal", "syncModal"].forEach((id) => $(id).classList.remove("open"));
+    } else if (state.focusMode) {
+      toggleFocusMode(false);
+    }
     closeConfirmModal();
   }
 });

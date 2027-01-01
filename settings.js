@@ -194,13 +194,42 @@ function setSleepTimer(mode) {
   }, 1000);
 }
 
+let focusSavedPanels = null;
+function toggleFocusMode(force = null) {
+  const next = force !== null ? Boolean(force) : !state.focusMode;
+  if (next === state.focusMode) return;
+  if (next) {
+    focusSavedPanels = {
+      leftCollapsed: Boolean(state.settings.leftCollapsed),
+      rightCollapsed: Boolean(state.settings.rightCollapsed),
+    };
+    if (!state.selectedId) {
+      state.selectedId = state.playingId || state.songs[0]?.id || null;
+      if (state.selectedId) renderDetail();
+    }
+    state.focusMode = true;
+    document.body.classList.add("focus-mode");
+  } else {
+    state.focusMode = false;
+    document.body.classList.remove("focus-mode");
+    if (focusSavedPanels) {
+      state.settings.leftCollapsed = focusSavedPanels.leftCollapsed;
+      state.settings.rightCollapsed = focusSavedPanels.rightCollapsed;
+      focusSavedPanels = null;
+      applyPanelStates();
+    }
+    requestAnimationFrame(() => window.SlidingPill?.updateAll(true));
+  }
+}
+
 // Settings Navigation Tabs + Live Search + JSON Backup
-let activeSettingsTab = "lightweight";
+let activeSettingsTab = "appearance";
 function setSettingsTab(tab) {
-  activeSettingsTab = tab || "lightweight";
+  activeSettingsTab = tab || "appearance";
   $("settingsNav")?.querySelectorAll("[data-settings-tab]").forEach((b) => b.classList.toggle("active", b.dataset.settingsTab === activeSettingsTab));
   $("settingsMain")?.querySelectorAll("[data-settings-pane]").forEach((p) => p.classList.toggle("active", p.dataset.settingsPane === activeSettingsTab));
   if ($("settingsMain")) $("settingsMain").scrollTop = 0;
+  window.SlidingPill?.update($("settingsNav"));
 }
 
 function filterSettingsSearch(rawQ) {
@@ -211,6 +240,10 @@ function filterSettingsSearch(rawQ) {
   if (!q) {
     main.classList.remove("searching");
     main.querySelectorAll(".search-hidden").forEach((el) => el.classList.remove("search-hidden"));
+    main.querySelectorAll("details.settings-advanced[data-search-opened='1']").forEach((d) => {
+      d.open = false;
+      delete d.dataset.searchOpened;
+    });
     if (empty) empty.style.display = "none";
     setSettingsTab(activeSettingsTab);
     return;
@@ -219,6 +252,10 @@ function filterSettingsSearch(rawQ) {
   let totalVisible = 0;
   main.querySelectorAll("[data-settings-pane]").forEach((pane) => {
     let paneHits = 0;
+    pane.querySelectorAll("details.settings-advanced").forEach((d) => {
+      d.classList.remove("search-hidden");
+      if (!d.open) d.dataset.searchOpened = "1";
+    });
     pane.querySelectorAll(".settings-group, .lw-hero-card, .cover-grad-box").forEach((box) => {
       const rows = box.querySelectorAll(".setting-row, .sleep-timer-card");
       if (rows.length) {
@@ -237,6 +274,14 @@ function filterSettingsSearch(rawQ) {
         box.classList.toggle("search-hidden", !ok);
         if (ok) paneHits++;
       }
+    });
+    pane.querySelectorAll("details.settings-advanced").forEach((d) => {
+      const innerBoxes = d.querySelectorAll(".settings-group, .lw-hero-card, .cover-grad-box, .settings-stats-bar");
+      const anyMatch = Array.from(innerBoxes).some((b) => !b.classList.contains("search-hidden"))
+        || (innerBoxes.length === 0 && (d.textContent || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(q));
+      d.classList.toggle("search-hidden", !anyMatch);
+      if (anyMatch) d.open = true;
+      else if (d.dataset.searchOpened === "1") { d.open = false; delete d.dataset.searchOpened; }
     });
     pane.classList.toggle("search-hidden", paneHits === 0);
     totalVisible += paneHits;
@@ -378,6 +423,12 @@ function syncSettingsControls() {
   $("setConfirmDelete").checked = Boolean(s.confirmDelete);
   $("sortSelectLabel").textContent = optionLabel("sortBy", s.sortBy || "newest");
   $("translateLangLabel").textContent = optionLabel("translateLang", state.selectedTranslateLang || "cs");
+  if (typeof PulseHome !== "undefined" && PulseHome.config) {
+    const cs = $("setPulseCardSize"), csl = $("setPulseCardSizeLabel"), csc = $("setPulseCompactCards");
+    if (cs) cs.value = String(PulseHome.config.size || 160);
+    if (csl) csl.textContent = PulseHome.config.customSize ? `${PulseHome.config.size} px` : "Výchozí";
+    if (csc) csc.checked = Boolean(PulseHome.config.compact);
+  }
   renderLwStatusStrip();
   renderSleepTimerUI();
 }

@@ -497,9 +497,10 @@ window.SlidingPill = SlidingPill;
 
 const SIDEBAR_MODAL_MAP = [
   ["statsModal", "openStatsNav"],
-  ["syncModal", "openSyncNav"],
-  ["tournamentModal", "openTournamentNav"],
-  ["quizModal", "openQuizNav"],
+  ["settingsModal", "openSettingsNav"],
+  ["syncModal", "openToolsNav"],
+  ["tournamentModal", "openToolsNav"],
+  ["quizModal", "openToolsNav"],
 ];
 const sidebarModalObserved = new Set();
 
@@ -520,8 +521,10 @@ function syncSidebarModalNav() {
     for (const [, navId] of SIDEBAR_MODAL_MAP) {
       document.getElementById(navId)?.classList.remove("active");
     }
-    $("allSongsNav")?.classList.toggle("active", state.activePlaylistId === null && !state.artistView);
-    $("artistsNav").classList.toggle("active",state.artistView);
+    const isRecentView = state.activePlaylistId === null && !state.artistView && state.searchFilter === "recent";
+    $("allSongsNav")?.classList.toggle("active", state.activePlaylistId === null && !state.artistView && !isRecentView);
+    $("artistsNav")?.classList.toggle("active", state.artistView);
+    $("recentNav")?.classList.toggle("active", isRecentView);
     $("playlistNav")?.querySelectorAll("[data-playlist-id]").forEach((el) => {
       el.classList.toggle("active", el.dataset.playlistId === state.activePlaylistId);
     });
